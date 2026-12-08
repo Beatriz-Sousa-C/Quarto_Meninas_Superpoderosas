@@ -124,8 +124,9 @@ void Mesh::addTriangle(int a, int b, int c)
     faces.push_back(face);
 }
 
-// Recalcula a normal de cada face e a caixa envolvente.
-// Precisa ser chamada sempre que os vértices mudam (depois de transform()).
+// Calcula a normal de cada face a partir dos vértices e refaz a caixa envolvente.
+// Usada quando a malha é CRIADA (unitBox). Depois de uma transformação, as normais
+// são levadas pela matriz (M^-1)^T no Mesh::transform (Pessoa 2).
 void Mesh::recomputeNormalsAndBounds()
 {
     for (Face& face : faces) {
@@ -137,6 +138,12 @@ void Mesh::recomputeNormalsAndBounds()
         Vector3 r2 = vertices[v3] - vertices[v1];
         face.normal = r1.cross(r2).normalized();
     }
+    recomputeBounds();
+}
+
+// Refaz a caixa envolvente: começa vazia e cresce até conter todos os vértices.
+void Mesh::recomputeBounds()
+{
     box = AABB();
     for (const Vector3& p : vertices) {
         box.expand(p);
@@ -147,8 +154,8 @@ void Mesh::recomputeNormalsAndBounds()
 // de anti-horária para horária. Pelo faceVertices, (V1, V2, V3) vira (V1, V3, V2),
 // e N = r1 x r2 troca de sinal.
 // Usado depois de um espelho (det < 0), que inverte a orientação dos triângulos;
-// invertendo de novo, a normal volta a apontar para fora.
-// (Quem chama depois o recomputeNormalsAndBounds é o transform() da Pessoa 2.)
+// invertendo de novo, a volta fica anti-horária vista de fora, coerente com a
+// normal (o teste do triângulo usa 2At = (r1 x r2)·n, que precisa ser positivo).
 void Mesh::flipFaces()
 {
     for (Face& face : faces) {

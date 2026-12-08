@@ -65,6 +65,33 @@ float Matrix4::determinant3x3() const
          + m[0][2] * (m[1][0]*m[2][1] - m[1][1]*m[2][0]);
 }
 
+// Matriz de transformação dos vetores normais (texto do professor
+// "Matriz de Transformação dos Vetores Normais"):
+//   - tangente v vira v' = M v; a normal precisa continuar perpendicular: (n')^T v' = 0;
+//   - com n' = A n: n^T A^T M v = 0 para todo v com n^T v = 0  =>  A^T M = I
+//     =>  A = (M^-1)^T;
+//   - em coordenadas homogêneas, só o bloco 3x3 entra; a última linha e a
+//     última coluna são as da identidade (a translação não mexe em normais).
+// Conta da inversa 3x3: M^-1 = adj(M) / det(M), e adj(M) = C^T, onde C é a matriz
+// dos cofatores. Logo (M^-1)^T = C / det(M): basta a matriz dos cofatores!
+//   Cofator C[i][j] = (-1)^(i+j) · (determinante 2x2 sem a linha i e a coluna j).
+//   Ex.: C[0][0] = m11 m22 - m12 m21;  C[0][1] = -(m10 m22 - m12 m20).
+// Com índices "circulares" (i+1 e i+2 módulo 3) o sinal (-1)^(i+j) já sai certo.
+Matrix4 Matrix4::normalMatrix() const
+{
+    float det = determinant3x3();
+    Matrix4 N;                                    // identidade: fecha a 4ª linha e coluna
+    for (int i = 0; i < 3; i++) {
+        int i1 = (i + 1) % 3, i2 = (i + 2) % 3;  // as duas outras linhas
+        for (int j = 0; j < 3; j++) {
+            int j1 = (j + 1) % 3, j2 = (j + 2) % 3;   // as duas outras colunas
+            float cofactor = m[i1][j1] * m[i2][j2] - m[i1][j2] * m[i2][j1];
+            N.m[i][j] = cofactor / det;           // (M^-1)^T = C / det
+        }
+    }
+    return N;
+}
+
 // Similaridade = rotação, translação, espelho e escala UNIFORME.
 // Na parte 3x3, as colunas são as imagens de i, j e k. Numa similaridade elas
 // têm o mesmo comprimento k (o fator de escala) e são ortogonais entre si.

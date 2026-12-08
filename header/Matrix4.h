@@ -1,4 +1,5 @@
 // ===== header/Matrix4.h  (dono: Pessoa 2)
+// CONTRATO v4 (08/12/2026): + normalMatrix().
 #pragma once
 #include "Vector3.h"
 
@@ -12,6 +13,9 @@ public:
     Vector3 applyToPoint (const Vector3& p) const;   // w = 1 (translação afeta)
     Vector3 applyToVector(const Vector3& v) const;   // w = 0 (translação não afeta)
     float   determinant3x3() const;             // < 0 => a transformação espelha
+    // (v4) Matriz das normais do professor: (M^-1)^T no bloco 3x3; última linha e
+    // coluna da identidade. n' = normalMatrix().applyToVector(n), depois normalizar.
+    Matrix4 normalMatrix() const;
     bool    isSimilarity(float& uniformScale) const; // só rotação/translação/espelho/escala uniforme?
 
     static Matrix4 translation(float tx, float ty, float tz);

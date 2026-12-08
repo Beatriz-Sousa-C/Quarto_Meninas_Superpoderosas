@@ -71,20 +71,26 @@ void Quad::transform(const Matrix4& M)
     edgeV  = M.applyToVector(edgeV);
 }
 
-// Malha: cada vértice é um ponto. Depois:
-//  - se det < 0 (espelho), a ordem das arestas das faces fica horária: flipFaces()
-//    a deixa anti-horária de novo;
-//  - as normais são RECALCULADAS a partir dos vértices novos (n = r1 x r2).
-//    Isso dá a mesma direção que aplicar (M^-1)^T na normal antiga (texto do
-//    professor "Matriz de Transformação dos Vetores Normais"), sem precisar
-//    calcular a inversa. Por isso cisalhamento e escala não uniforme funcionam.
+// Malha (como o professor ensina):
+//  1) cada vértice é um ponto: p' = M p;
+//  2) cada normal é levada pela matriz das normais: n' = (M^-1)^T n, normalizada
+//     (texto "Matriz de Transformação dos Vetores Normais"). Funciona também com
+//     cisalhamento e escala não uniforme, onde aplicar M direto na normal daria errado;
+//  3) se det < 0 (espelho), a volta das arestas de cada face fica horária:
+//     flipFaces() a deixa anti-horária de novo, coerente com a normal (que a
+//     matriz das normais já manteve apontando para fora);
+//  4) a caixa envolvente é refeita com os vértices novos.
 void Mesh::transform(const Matrix4& M)
 {
     for (Vector3& p : vertices) {
         p = M.applyToPoint(p);
     }
+    Matrix4 N = M.normalMatrix();                 // (M^-1)^T
+    for (Face& face : faces) {
+        face.normal = N.applyToVector(face.normal).normalized();
+    }
     if (M.determinant3x3() < 0.f) {
         flipFaces();
     }
-    recomputeNormalsAndBounds();
+    recomputeBounds();
 }

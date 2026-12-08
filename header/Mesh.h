@@ -2,6 +2,8 @@
 // CONTRATO ALTERADO em 08/12/2026: a malha passou a seguir a estrutura da aula
 // (lista de vértices + lista de arestas + lista de faces; cada face aponta para
 // 3 arestas). Ver docs/memoria_pessoa1.md, seção "Mudanças no contrato".
+// CONTRATO v4 (08/12/2026): + recomputeBounds(); o transform() passa a levar as
+// normais com a matriz (M^-1)^T do professor (ver docs/memoria_pessoa2.md).
 #pragma once
 #include <memory>
 #include <vector>
@@ -23,7 +25,8 @@ public:
     bool intersect(const Ray&, float, float, HitRecord&) const override;
     AABB bounds() const override;
     void transform(const Matrix4& M) override;  // aceita QUALQUER afim (cisalhamento, espelho...)
-    void recomputeNormalsAndBounds();
+    void recomputeNormalsAndBounds();           // normais pela regra da mão direita + caixa
+    void recomputeBounds();                     // (v4) só a caixa envolvente
     void flipFaces();                           // troca e1 <-> e2; chamado após espelho (det < 0)
 
     // Algoritmo do professor: a partir das arestas da face, acha os vértices

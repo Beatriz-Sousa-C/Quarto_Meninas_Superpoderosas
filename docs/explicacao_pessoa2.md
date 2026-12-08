@@ -84,15 +84,19 @@ e a normal n = r1 × r2 apontaria para DENTRO. O Mesh::transform chama flipFaces
 
 ## 6. Transformar cada tipo de objeto (src/math/ObjectTransforms.cpp)
 
-- **Malha**: cada vértice com applyToPoint; se det < 0, flipFaces; depois recalcula normais e caixa.
-  Recalcular dá a mesma normal que n' = (M^-1)^T n (texto do professor), sem inverter a matriz.
+- **Malha**: cada vértice com applyToPoint; cada normal com a matriz das normais do professor,
+  n' = (M^-1)^T n (normalizada); se det < 0, flipFaces; depois refaz a caixa.
+  **Por que (M^-1)^T.** Um vetor tangente v vira M v. A normal nova precisa continuar perpendicular:
+  (A n)^T (M v) = n^T A^T M v = 0 sempre que n^T v = 0. Basta A^T M = I, ou seja, A = (M^-1)^T.
+  Em rotação pura, (R^-1)^T = R; no cisalhamento e na escala não uniforme, aplicar M direto na normal dá errado.
+  **Conta.** (M^-1)^T = C / det(M), onde C é a matriz dos cofatores (C[0][0] = m11 m22 − m12 m21 etc.).
 - **Quad**: canto como ponto, arestas como vetores.
 - **Esfera, cilindro, cone**: só similaridade (colunas da parte 3x3 com o mesmo comprimento k e
   ortogonais). Centro/base viram ponto; (eixo · H) vira vetor: comprimento = nova altura, direção = novo eixo; raio × k.
   Com cisalhamento ou escala não uniforme, a esfera viraria elipsoide e a fórmula não vale mais: a função
   recusa e escreve "transformação não suportada em <nome>: use malha".
 
-**Perguntas.** (1) Por que a escala não uniforme funciona na malha e não na esfera? (2) Como isSimilarity acha o k?
+**Perguntas.** (1) Por que a escala não uniforme funciona na malha e não na esfera? (2) Por que não dá para aplicar M direto na normal num cisalhamento?
 
 ---
 
@@ -139,6 +143,6 @@ Tolerância −1e-5 porque cos(90°) em float dá −4e-8.
 3. (1) q ⋄ p ⋄ q* gira 2θ (texto do professor, seção 8). (2) O quatérnio só gira em torno de eixos pela origem.
 4. (1) Para o topo ficar preso no corpo (T(topo) leva o topo para a origem, onde o cisalhamento não mexe). (2) Não: as colunas deixam de ser ortogonais.
 5. (1) Uma vez chega ao plano; duas atravessa até o simétrico. (2) As normais apontariam para dentro e a cadeira ficaria escura.
-6. (1) Cada vértice transformado continua num triângulo plano; a esfera transformada vira elipsoide, que a fórmula não cobre. (2) k = comprimento da primeira coluna; as outras precisam ter o mesmo.
+6. (1) Cada vértice transformado continua num triângulo plano; a esfera transformada vira elipsoide, que a fórmula não cobre. (2) Porque M n deixa de ser perpendicular à superfície cisalhada; só (M^-1)^T n continua (ex.: shear xy = 0.5 leva (0,1,0) para (0.5,1,0) com M, mas a face de cima continua com normal (0,1,0)).
 7. (1) O sol está "no infinito"; qualquer objeto no caminho faz sombra. (2) O sol ilumina o lado de fora da parede e nada entra pela janela.
 8. (1) Pontinhos pretos causados pelo raio de sombra batendo na própria superfície. (2) A luz está atrás da superfície; ela não pode refletir brilho para o observador.

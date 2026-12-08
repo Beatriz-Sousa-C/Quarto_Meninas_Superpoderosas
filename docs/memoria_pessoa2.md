@@ -13,7 +13,7 @@ Se abrir uma conversa nova com a IA, mande este arquivo junto (e o `memoria_pess
 
 - Branch: `p2-transformacoes`, criada a partir da `p1-geometria` (as Pessoas 2 e 3 não tinham código,
   então a base da Pessoa 1 vale para todas).
-- Todas as 14 etapas da Pessoa 2 feitas. `test_transforms`: **23/23 PASSOU** (11 de aceitação + 12 extras).
+- Todas as 14 etapas da Pessoa 2 feitas. `test_transforms`: **28/28 PASSOU** (11 de aceitação + 17 extras).
   `test_geometry` continua 17/17.
 - O quarto inteiro (Pessoas 1 e 2) tem 57 objetos e passa no `checkFirstOctant`.
 
@@ -52,10 +52,13 @@ cmake --build build-p2
 2. **Eixo arbitrário por quatérnio**: M = T(P) · R(q) · T(−P). O capítulo 4 também mostra o método por
    mudança de sistema de coordenadas; o barema pede só um dos dois.
 3. **Cisalhamento**: parâmetro = tg(γ) do capítulo 4 (x' = x + tg(γ) y = x + shxy y).
-4. **Normais das malhas recalculadas a partir dos vértices** depois de cada transformação. O professor
-   ensina n' = (M^-1)^T n; recalcular dá a mesma direção sem inverter matriz. Está explicado no comentário
-   do `Mesh::transform`. Esfera, cilindro e cone só aceitam similaridade, onde o eixo transformado como
-   vetor já basta.
+4. **Normais das malhas pela matriz do professor** (decisão dela, 08/12): `Matrix4::normalMatrix()` calcula
+   (M^-1)^T (texto "Matriz de Transformação dos Vetores Normais"), e o `Mesh::transform` faz n' = (M^-1)^T n,
+   normalizada. A inversa sai da matriz dos cofatores: (M^-1)^T = C / det(M). O `flipFaces` continua depois
+   do espelho, para a volta das arestas ficar anti-horária e coerente com a normal. Teste mostra que dá o mesmo
+   que recalcular pelos vértices, e a imagem da cena saiu idêntica pixel a pixel. Contrato v4:
+   + `Matrix4::normalMatrix()` e + `Mesh::recomputeBounds()` (no Mesh.cpp, arquivo da Pessoa 1).
+   O Quad não guarda normal: ela sai de eU x eV, e as arestas (tangentes) são levadas por M, como no texto.
 5. **Pés do criado-mudo**: cisalhamento em torno do TOPO de cada pé, M = T(topo) · Sh · T(−topo), para o
    pé continuar preso no corpo e só a ponta de baixo abrir 0.15 para fora.
 6. **Travesseiro azul**: −25° (não +25°) no eixo normalize(1, 0.4, 0) pela aresta de trás e de baixo.
@@ -71,16 +74,15 @@ cmake --build build-p2
 ## Divergências entre o plano e o material do professor
 
 1. **Quatérnio**: contrato (w, x, y, z) × professor (v, w). Resolvido: contrato v3 segue o professor.
-2. **Matriz das normais (M^-1)^T**: o professor ensina; nós recalculamos as normais (decisão 4).
-   Se ela quiser mostrar a matriz explicitamente, dá para acrescentar uma função `normalMatrix()`.
+2. **Matriz das normais (M^-1)^T**: resolvido, agora o código usa a matriz do professor (decisão 4).
 3. **Atenuação da luz pontual**: o capítulo 6 cita o fator 1/(a + b d + c d^2) como opção; o plano não usa.
 4. **Esqueleto do professor somava o especular mesmo com n·l <= 0**: corrigido (o plano já pedia).
 
 ## Perguntas em aberto para ela
 
-- Aplico a calibração de luzes sugerida (ambiente ≈ 0.38, pontual ≈ 0.72)? Hoje o código usa os valores
-  da tabela 4.3. Comparação em `docs/previa_p2.png` (meio: plano; direita: calibrado).
-- Quer a função `normalMatrix()` com (M^-1)^T, para mostrar a fórmula do professor no código?
+- Calibração das luzes: trocar 2 números em `src/scene/SceneLights.cpp`? Plano: ambiente 0.25 e
+  luz_teto 0.45 (quarto escuro). Sugestão: ambiente ≈ 0.38 e luz_teto ≈ 0.72 (mais claro). Comparação em
+  `docs/previa_p2.png` (meio: plano; direita: sugestão). Ainda sem resposta.
 
 ## Pendências e combinações
 

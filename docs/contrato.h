@@ -1,4 +1,4 @@
-// CONTRATO DA EQUIPE — versão 3 (08/12/2026)
+// CONTRATO DA EQUIPE — versão 4 (08/12/2026)
 // Mudanças em relação à versão 1 (fidelidade ao material do professor; levar à equipe):
 //   1) Mesh: estrutura da aula (listas de vértices, ARESTAS e faces; face = 3 arestas).
 //      Face passou de {a, b, c, normal} para {e1, e2, e3, normal}; novos membros:
@@ -6,6 +6,8 @@
 //   2) Object.h: os transform() ficam em src/math/ObjectTransforms.cpp (antes dizia src/).
 //   3) (v3) Quaternion na notação do professor: q = (v, w), com Vector3 v e float w.
 //      Antes: Quaternion(float w, float x, float y, float z). Produto = eq. 11; matriz = eq. 27.
+//   4) (v4) Matrix4::normalMatrix() = (M^-1)^T (matriz das normais do professor) e
+//      Mesh::recomputeBounds(). O Mesh::transform leva as normais com (M^-1)^T.
 // Os arquivos de header/ no repositório já estão nesta versão.
 
 // ===== header/AABB.h  (dono: Pessoa 1)
@@ -77,6 +79,7 @@ public:
 };
 
 // ===== header/Matrix4.h  (dono: Pessoa 2)
+// CONTRATO v4 (08/12/2026): + normalMatrix().
 #pragma once
 #include "Vector3.h"
 
@@ -90,6 +93,9 @@ public:
     Vector3 applyToPoint (const Vector3& p) const;   // w = 1 (translação afeta)
     Vector3 applyToVector(const Vector3& v) const;   // w = 0 (translação não afeta)
     float   determinant3x3() const;             // < 0 => a transformação espelha
+    // (v4) Matriz das normais do professor: (M^-1)^T no bloco 3x3; última linha e
+    // coluna da identidade. n' = normalMatrix().applyToVector(n), depois normalizar.
+    Matrix4 normalMatrix() const;
     bool    isSimilarity(float& uniformScale) const; // só rotação/translação/espelho/escala uniforme?
 
     static Matrix4 translation(float tx, float ty, float tz);
@@ -216,6 +222,8 @@ public:
 // CONTRATO ALTERADO em 08/12/2026: a malha passou a seguir a estrutura da aula
 // (lista de vértices + lista de arestas + lista de faces; cada face aponta para
 // 3 arestas). Ver docs/memoria_pessoa1.md, seção "Mudanças no contrato".
+// CONTRATO v4 (08/12/2026): + recomputeBounds(); o transform() passa a levar as
+// normais com a matriz (M^-1)^T do professor (ver docs/memoria_pessoa2.md).
 #pragma once
 #include <memory>
 #include <vector>
@@ -237,7 +245,8 @@ public:
     bool intersect(const Ray&, float, float, HitRecord&) const override;
     AABB bounds() const override;
     void transform(const Matrix4& M) override;  // aceita QUALQUER afim (cisalhamento, espelho...)
-    void recomputeNormalsAndBounds();
+    void recomputeNormalsAndBounds();           // normais pela regra da mão direita + caixa
+    void recomputeBounds();                     // (v4) só a caixa envolvente
     void flipFaces();                           // troca e1 <-> e2; chamado após espelho (det < 0)
 
     // Algoritmo do professor: a partir das arestas da face, acha os vértices

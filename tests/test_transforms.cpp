@@ -102,6 +102,36 @@ static void testShearAndMirror()
           uniform && !nonUniform && !sheared);
 }
 
+static void testNormalMatrix()
+{
+    // Rotação pura: (R^-1)^T = R (a "nota prática" do texto do professor).
+    check("Extra: normalMatrix de uma rotacao e a propria rotacao",
+          sameMatrix(Matrix4::rotationZ(30).normalMatrix(), Matrix4::rotationZ(30)));
+    // Translação não mexe em normais.
+    check("Extra: normalMatrix de uma translacao e a identidade",
+          sameMatrix(Matrix4::translation(1, 2, 3).normalMatrix(), Matrix4()));
+    // Escala não uniforme: o plano x + y = c vira x + y/2 = c, normal (1, 0.5, 0).
+    Vector3 n = Matrix4::scale(1, 2, 1).normalMatrix().applyToVector(Vector3(1, 1, 0).normalized()).normalized();
+    check("Extra: escala (1,2,1) leva a normal (1,1,0) para a direcao (1,0.5,0)",
+          nearly(n, Vector3(1, 0.5f, 0).normalized()));
+    // Malha cisalhada: as normais levadas por (M^-1)^T são iguais às calculadas
+    // de novo a partir dos vértices (regra da mão direita).
+    Material m;
+    std::shared_ptr<Mesh> box = Mesh::boxAt("caixa", m, Vector3(1, 1, 1), Vector3(1, 2, 1));
+    box->transform(Matrix4::shear(-0.3f, 0, 0, 0.2f, 0, 0));
+    Mesh fromVertices = *box;
+    fromVertices.recomputeNormalsAndBounds();
+    bool same = true;
+    for (size_t i = 0; i < box->faces.size(); i++)
+        if (!nearly(box->faces[i].normal, fromVertices.faces[i].normal)) same = false;
+    check("Extra: malha cisalhada: normais por (M^-1)^T == normais pelos vertices", same);
+    // A mesma conta aplicando M direto na normal (o jeito ERRADO) daria outra direção.
+    Vector3 wrong = Matrix4::shear(0.5f, 0, 0, 0, 0, 0).applyToVector(Vector3(0, 1, 0)).normalized();
+    Vector3 right = Matrix4::shear(0.5f, 0, 0, 0, 0, 0).normalMatrix().applyToVector(Vector3(0, 1, 0)).normalized();
+    check("Extra: no cisalhamento, M n != (M^-1)^T n (por isso a matriz das normais)",
+          !nearly(wrong, right) && nearly(right, Vector3(0, 1, 0)));
+}
+
 static void testObjectTransforms()
 {
     Material m;
@@ -178,6 +208,7 @@ int main()
     testBasicMatrices();
     testQuaternionAndAxis();
     testShearAndMirror();
+    testNormalMatrix();
     testObjectTransforms();
     testLights();
     testOctant();
