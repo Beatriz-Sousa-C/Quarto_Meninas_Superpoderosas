@@ -35,9 +35,14 @@ add_library(geometria_p1 STATIC
 )
 target_include_directories(geometria_p1 PUBLIC ${ROOT}/header ${ROOT}/third_party)
 
+# Desde que a Pessoa 2 entregou a Matrix4 (branch p2-transformacoes), o boxAt
+# usa matrizes de verdade: os transform() reais entram no lugar dos stubs.
+# (stubs_outras_pessoas.cpp ficou sem uso; só apagar com autorização.)
 add_executable(test_geometry
     ${ROOT}/tests/test_geometry.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/stubs_outras_pessoas.cpp
+    ${ROOT}/src/math/Matrix4.cpp
+    ${ROOT}/src/math/Quaternion.cpp
+    ${ROOT}/src/math/ObjectTransforms.cpp
 )
 target_link_libraries(test_geometry PRIVATE geometria_p1)
 target_compile_definitions(test_geometry PRIVATE ASSETS_DIR="${ROOT}/assets")
