@@ -110,9 +110,9 @@ O contrato completo atualizado está em `docs/contrato.h` (os arquivos de `heade
 
 - [ ] **Equipe**: avisar sobre o contrato v2 (`docs/contrato.h`): Mesh com arestas e caminho do ObjectTransforms.
 
-- [ ] **Pessoa 2**: quando `Matrix4::scale/translation` e `Mesh::transform` existirem, trocar o corpo
+- [x] (feito na branch `p2-transformacoes`) quando `Matrix4::scale/translation` e `Mesh::transform` existirem, trocar o corpo
       de `Mesh::boxAt` pela versão com matrizes (está no comentário) e rodar o teste de novo.
-- [ ] **Pessoa 2**: `Cylinder::transform` precisa funcionar para o disco da cabeceira
+- [x] (feito na branch `p2-transformacoes`) `Cylinder::transform` precisa funcionar para o disco da cabeceira
       (rotationX(90) e depois translation(5, 1.8, 0.2)); `Mesh::transform` + `rotationZ` para o coração.
       Até lá, com stubs, o disco fica na origem e o coração fica um quadrado.
 - [ ] **Pessoa 2**: passar a ela as "Sugestões para a Pessoa 2" acima.

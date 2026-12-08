@@ -1,9 +1,11 @@
-// CONTRATO DA EQUIPE — versão 2 (08/12/2026)
-// Mudanças em relação à versão 1 (aprovadas pela Pessoa 1, levar à equipe):
+// CONTRATO DA EQUIPE — versão 3 (08/12/2026)
+// Mudanças em relação à versão 1 (fidelidade ao material do professor; levar à equipe):
 //   1) Mesh: estrutura da aula (listas de vértices, ARESTAS e faces; face = 3 arestas).
 //      Face passou de {a, b, c, normal} para {e1, e2, e3, normal}; novos membros:
 //      Edge, edges, faceVertices(), addTriangle(), findOrAddEdge(). flipFaces troca e1 <-> e2.
 //   2) Object.h: os transform() ficam em src/math/ObjectTransforms.cpp (antes dizia src/).
+//   3) (v3) Quaternion na notação do professor: q = (v, w), com Vector3 v e float w.
+//      Antes: Quaternion(float w, float x, float y, float z). Produto = eq. 11; matriz = eq. 27.
 // Os arquivos de header/ no repositório já estão nesta versão.
 
 // ===== header/AABB.h  (dono: Pessoa 1)
@@ -105,19 +107,24 @@ public:
 };
 
 // ===== header/Quaternion.h  (dono: Pessoa 2)
+// CONTRATO ALTERADO em 08/12/2026 (versão 3): o quatérnio segue a notação do texto
+// "Rotações Usando Quatérnios" do professor: q = (v, w), parte vetorial v e parte
+// escalar w. Antes era Quaternion(w, x, y, z). Ver docs/memoria_pessoa2.md.
 #pragma once
 #include "Vector3.h"
 #include "Matrix4.h"
 
 class Quaternion {
 public:
-    float w, x, y, z;                           // q = w + x i + y j + z k
-    Quaternion(float w, float x, float y, float z);
-    static Quaternion fromAxisAngle(const Vector3& axis, float degrees); // (cos(θ/2), sen(θ/2) n)
-    Quaternion operator*(const Quaternion& q) const;  // produto de Hamilton
-    Quaternion conjugate() const;
-    Vector3    rotate(const Vector3& v) const;  // q * (0, v) * q^-1  (usado nos testes)
-    Matrix4    toMatrix() const;                // matriz de rotação equivalente
+    Vector3 v;                                  // parte vetorial: v = vx i + vy j + vz k
+    float   w;                                  // parte escalar
+    Quaternion(const Vector3& v, float w);
+    // q = (sen(θ/2) u, cos(θ/2)), u = eixo normalizado: gira θ graus (eq. 4 com θ/2)
+    static Quaternion fromAxisAngle(const Vector3& axis, float degrees);
+    Quaternion operator*(const Quaternion& qR) const;   // operação ⋄ entre quatérnios (eq. 11)
+    Quaternion conjugate() const;                       // q* = (-v, w) (eq. 2)
+    Vector3    rotate(const Vector3& p) const;          // q ⋄ (p, 0) ⋄ q* (eq. 18; usado nos testes)
+    Matrix4    toMatrix() const;                        // matriz da eq. 27 (caixa-preta 2)
 };
 
 // ===== header/Object.h  (compartilhado)
