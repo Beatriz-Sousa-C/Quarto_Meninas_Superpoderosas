@@ -98,7 +98,8 @@ static void addHeadboardHeart(Scene& scene, const Palette& p)
 static void addBedBody(Scene& scene, const Palette& p)
 {
     scene.objects.push_back(Mesh::boxAt("estrado", p.bedFrame, FRAME_MIN, FRAME_SIZE));
-    scene.objects.push_back(Mesh::boxAt("colchao", p.pillow, MATTRESS_MIN, MATTRESS_SIZE));
+    // Colchão: a tabela 4.2 não define material; a equipe escolheu o azul da colcha.
+    scene.objects.push_back(Mesh::boxAt("colchao", p.sheetBlue, MATTRESS_MIN, MATTRESS_SIZE));
 
     const std::string colors[3]    = { "verde", "rosa", "azul" };
     const Material*   materials[3] = { &p.sheetGreen, &p.sheetPink, &p.sheetBlue };

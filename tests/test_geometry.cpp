@@ -84,6 +84,18 @@ static void testCone(const Material& m)
     check("Cone (extra): sem base, raio de baixo entra e para em t = 2.6", hit && nearly(h.t, 2.6f));
 }
 
+// sign = +1: toda normal aponta para fora do cubo unitário; sign = -1: para dentro.
+static bool allNormalsOutward(const Mesh& cube, float sign)
+{
+    for (const Mesh::Face& f : cube.faces) {
+        int v1, v2, v3;
+        cube.faceVertices(f, v1, v2, v3);
+        Vector3 centroid = (cube.vertices[v1] + cube.vertices[v2] + cube.vertices[v3]) / 3.f;
+        if (sign * f.normal.dot(centroid - Vector3(0.5f, 0.5f, 0.5f)) <= 0.f) return false;
+    }
+    return true;
+}
+
 static void testMeshAndQuad(const Material& m)
 {
     std::shared_ptr<Mesh> box = Mesh::boxAt("caixa_teste", m, Vector3(2, 2, 2), Vector3(1, 1, 1));
@@ -100,12 +112,27 @@ static void testMeshAndQuad(const Material& m)
 
     // Toda normal da unitBox aponta para fora: n·(centroide da face - centro do cubo) > 0.
     std::shared_ptr<Mesh> cube = Mesh::unitBox("cubo_teste", m);
-    bool allOutward = true;
-    for (const Mesh::Face& f : cube->faces) {
-        Vector3 centroid = (cube->vertices[f.a] + cube->vertices[f.b] + cube->vertices[f.c]) / 3.f;
-        if (f.normal.dot(centroid - Vector3(0.5f, 0.5f, 0.5f)) <= 0.f) allOutward = false;
-    }
-    check("unitBox: as 12 normais apontam para fora", allOutward && cube->faces.size() == 12);
+    check("unitBox: 8 vertices, 18 arestas e 12 faces",
+          cube->vertices.size() == 8 && cube->edges.size() == 18 && cube->faces.size() == 12);
+    check("unitBox: as 12 normais apontam para fora", allNormalsOutward(*cube, 1.f));
+
+    // Extra: flipFaces + recomputeNormalsAndBounds deixa todas as normais para dentro.
+    cube->flipFaces();
+    cube->recomputeNormalsAndBounds();
+    check("Malha (extra): depois de flipFaces as 12 normais apontam para dentro",
+          allNormalsOutward(*cube, -1.f));
+
+    // Extra: exemplo da aula. P1 = (0,0,0), P2 = (6,0,0), P3 = (0,3,0).
+    // PI = (2,1,0) tem c1 = c2 = c3 = 1/3 (dentro); P' = (6,3,0) tem c3 = -1 (fora).
+    Mesh tri;
+    tri.vertices = { Vector3(0, 0, 0), Vector3(6, 0, 0), Vector3(0, 3, 0) };
+    tri.addTriangle(0, 1, 2);
+    tri.recomputeNormalsAndBounds();
+    HitRecord th;
+    bool inside  = tri.intersect(Ray(Vector3(2, 1, 5), Vector3(0, 0, -1)), EPS, INF, th);
+    bool outside = tri.intersect(Ray(Vector3(6, 3, 5), Vector3(0, 0, -1)), EPS, INF, th);
+    check("Malha (extra): exemplo da aula, PI = (2,1,0) dentro e P' = (6,3,0) fora",
+          inside && !outside && nearly(tri.faces[0].normal, Vector3(0, 0, 1)));
 }
 
 static void testAABBAndTexture()

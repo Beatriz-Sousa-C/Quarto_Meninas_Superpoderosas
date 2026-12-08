@@ -15,6 +15,6 @@ public:
     // Preenche hit e devolve true se houver interseção com tMin < t < tMax.
     virtual bool intersect(const Ray& ray, float tMin, float tMax, HitRecord& hit) const = 0;
     virtual AABB bounds() const = 0;            // caixa envolvente em coordenadas do mundo
-    // Implementações de transform() ficam TODAS em src/ObjectTransforms.cpp (dono: Pessoa 2).
+    // Implementações de transform() ficam TODAS em src/math/ObjectTransforms.cpp (dono: Pessoa 2).
     virtual void transform(const Matrix4& M) = 0;
 };

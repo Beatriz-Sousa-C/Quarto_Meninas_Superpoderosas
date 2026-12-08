@@ -45,7 +45,11 @@ Acerta se tNear <= tFar, tFar > tMin e tNear < tMax.
 
 ## 3. Malha de triângulos (src/objects/Mesh.cpp)
 
-**Estrutura.** Lista de vértices + lista de faces; cada face guarda os índices (a, b, c) em ordem anti-horária vista de fora.
+**Estrutura (aula 08-11).** Três listas: vértices (x, y, z), arestas (vértice inicial, vértice final) e faces (aresta 1, aresta 2, aresta 3).
+As arestas de cada face estão em sequência anti-horária vista de fora. Para achar os vértices da face (texto "Validação...", item 1.1):
+V1 = vértice comum às arestas 1 e 2; V2 = a outra ponta da aresta 2; V3 = a outra ponta da aresta 1.
+O professor acha o vértice comum com produtos dos ids (n1 = id11·id12; n = n1/id21), o que supõe ids a partir de 1; como nossos índices começam em 0, o código compara os índices direto.
+O cubo unitário tem 8 vértices, 18 arestas (12 do cubo + 6 diagonais) e 12 faces.
 
 **Triângulo P1, P2, P3 (método do professor).**
 1. r1 = P2 − P1, r2 = P3 − P1, N = r1 × r2, n = N/||N||. ||N|| = 2·At (o dobro da área).
@@ -57,12 +61,13 @@ Acerta se tNear <= tFar, tFar > tMin e tNear < tMax.
 **Laço.** Testa a AABB e depois cada face, guardando o menor t (o "closest" diminui a cada acerto).
 
 **Outras funções.** recomputeNormalsAndBounds recalcula n = (B − A) × (C − A) normalizado e refaz a caixa.
-flipFaces troca b e c: depois de um espelho (det < 0) a ordem fica horária e a normal apontaria para dentro.
+flipFaces troca a aresta 1 com a aresta 2: (V1, V2, V3) vira (V1, V3, V2). Depois de um espelho (det < 0) a ordem fica horária e a normal apontaria para dentro; o flip conserta.
 unitBox é o cubo [0,1]^3 com 12 triângulos. boxAt escala e translada o cubo.
 
 **Testes.** boxAt((2,2,2),(1,1,1)), P0 = (2.5,2.5,0), dr = (0,0,1): t = 2, n = (0,0,−1). Na unitBox, toda normal aponta para fora.
+Exemplo da aula: P1 = (0,0,0), P2 = (6,0,0), P3 = (0,3,0). PI = (2,1,0) dá c1 = c2 = c3 = 1/3 (dentro); P' = (6,3,0) dá c3 = −1 (fora).
 
-**Perguntas.** (1) Por que trocar b com c inverte a normal? (2) O que significa c3 < 0 geometricamente?
+**Perguntas.** (1) Por que trocar a aresta 1 com a aresta 2 inverte a normal? (2) O que significa c3 < 0 geometricamente?
 
 ---
 
@@ -155,7 +160,7 @@ kd = (r, g, b)/255. Vizinho mais próximo: pega o pixel inteiro, sem misturar vi
 
 1. (1) ||P − C|| = R. (2) Quando o raio começa dentro da esfera, a entrada fica atrás (t < tMin) e o acerto é a saída.
 2. (1) O raio só está dentro da caixa depois de ter entrado em TODAS as placas. (2) min é o menor valor de cada coordenada entre todos os pontos.
-3. (1) A orientação do triângulo vira horária e, pela regra da mão direita, N troca de sinal. (2) PI está do lado de fora da aresta oposta a P1.
+3. (1) (V1, V2, V3) vira (V1, V3, V2): r1 e r2 trocam de lugar e N = r1 × r2 troca de sinal (r2 × r1 = −r1 × r2). (2) PI está do lado de fora da aresta oposta a P1.
 4. (1) dr^T·M^T·M·dr = dr^T·M·dr, porque M^T = M e M·M = M. (2) A entrada é pela tampa; a menor raiz da lateral pode cair fora da altura e a maior ser a saída.
 5. (1) Na folha de cima do cone duplo, acima do vértice. (2) A base fechada bloquearia a luz spot que fica dentro da cúpula.
 6. (1) N troca de sinal (o piso ficaria com normal para baixo). (2) u anda em z: 3/10 = 0.3.
