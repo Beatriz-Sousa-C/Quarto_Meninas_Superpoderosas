@@ -7,6 +7,7 @@
 // a regra da mão direita dê a normal apontando para fora.
 // Mesh::transform() fica em src/math/ObjectTransforms.cpp (Pessoa 2).
 #include "Mesh.h"
+#include "Matrix4.h"
 #include <cmath>
 
 // Interseção raio / triângulo P1-P2-P3 (aulas 08 a 11 e o texto
@@ -186,22 +187,15 @@ std::shared_ptr<Mesh> Mesh::unitBox(const std::string& name, const Material& m)
     return mesh;
 }
 
-// Caixa com canto mínimo minCorner e dimensões size.
-//
-// VERSÃO DO CONTRATO (usar quando a Matrix4 da Pessoa 2 estiver pronta):
-//     mesh->transform(Matrix4::scale(size.x, size.y, size.z));               // 1º escala o cubo unitário
-//     mesh->transform(Matrix4::translation(minCorner.x, minCorner.y, minCorner.z)); // 2º leva para o lugar
-// Enquanto isso, fazemos a mesma conta direto nos vértices (é exatamente o que
-// as duas matrizes fazem): p' = minCorner + (size.x p.x, size.y p.y, size.z p.z).
+// Caixa com canto mínimo minCorner e dimensões size (versão do contrato).
+// 1º escala o cubo unitário [0,1]^3 para virar [0,sx] x [0,sy] x [0,sz];
+// 2º translada para que o canto (0,0,0) vá para minCorner.
+// É exatamente p' = minCorner + (size.x p.x, size.y p.y, size.z p.z).
 std::shared_ptr<Mesh> Mesh::boxAt(const std::string& name, const Material& m,
                                   const Vector3& minCorner, const Vector3& size)
 {
     std::shared_ptr<Mesh> mesh = unitBox(name, m);
-    for (Vector3& p : mesh->vertices) {
-        p = Vector3(minCorner.x + size.x * p.x,
-                    minCorner.y + size.y * p.y,
-                    minCorner.z + size.z * p.z);
-    }
-    mesh->recomputeNormalsAndBounds();
+    mesh->transform(Matrix4::scale(size.x, size.y, size.z));
+    mesh->transform(Matrix4::translation(minCorner.x, minCorner.y, minCorner.z));
     return mesh;
 }
