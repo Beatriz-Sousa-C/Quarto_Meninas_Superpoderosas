@@ -26,8 +26,10 @@ Para abrir no Xcode: `cmake -S . -B build-xcode -G Xcode` e escolha o esquema **
 ```
 cmake -S . -B build -G "Visual Studio 17 2022"
 cmake --build build --config Release
-build\Release\quarto.exe
+.\build\Release\quarto.exe
 ```
+Se o CMake usar o Ninja (a saída mostra `[71/71] Linking ...`), o executável fica direto em
+`build`: rode `.\build\quarto.exe`. No PowerShell o `.\` no começo é obrigatório.
 
 ### Linux (Ubuntu/Debian)
 ```

@@ -5,13 +5,15 @@
 #include <filesystem>
 #include <iostream>
 #include "app/App.h"
+#include "AssetsDir.h"
 
-// A pasta assets/ fica ao lado de src/. __FILE__ é o caminho deste main.cpp
-// (mesma ideia do main do professor): .../src/main.cpp -> .../assets
+// A pasta assets/ fica ao lado de src/. Primeiro tentamos caminhos relativos
+// (findAssetsDir, sem acentos); se não acharmos, usamos o caminho completo a
+// partir de __FILE__ (mesma ideia do main do professor): .../src/main.cpp -> .../assets
 static std::string defaultAssetsDir()
 {
     std::filesystem::path sourceFile(__FILE__);
-    return (sourceFile.parent_path().parent_path() / "assets").string();
+    return findAssetsDir((sourceFile.parent_path().parent_path() / "assets").string());
 }
 
 int main(int argc, char* argv[])

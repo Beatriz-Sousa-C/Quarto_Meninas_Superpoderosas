@@ -17,6 +17,8 @@
 #include "OctantCheck.h"
 #include "SceneBuilder.h"
 
+#include "AssetsDir.h"
+
 #ifndef ASSETS_DIR
 #define ASSETS_DIR "assets"
 #endif
@@ -194,7 +196,7 @@ static void testOctant()
 
     // A cena das Pessoas 1 e 2 inteira (sem câmera) tem de ficar no 1º octante.
     Scene bedroom;
-    Palette palette = makePalette(bedroom, ASSETS_DIR);
+    Palette palette = makePalette(bedroom, findAssetsDir(ASSETS_DIR));
     SceneBuilder::addRoomShell(bedroom, palette);
     SceneBuilder::addFurniture(bedroom, palette);
     SceneBuilder::addTransformedPieces(bedroom, palette);

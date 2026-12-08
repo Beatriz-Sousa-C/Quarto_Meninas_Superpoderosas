@@ -68,6 +68,12 @@ Os builds provisórios `tests/p1_provisorio` e `tests/p2_provisorio` não são m
 8. **Restaurar cena** monta o quarto de novo, mas mantém a câmera e as luzes atuais.
 9. Tecla extra **R** (renderizar 500x500), além das do plano; **Esc** fecha.
 10. `.gitignore` ganhou `output/` (imagens salvas não vão para o repositório).
+11. **Pasta assets no Windows com acentos** (08/12, problema visto no PC dela: "piso sem textura",
+    caminho com "Computação Gráfica"): novo `header/AssetsDir.h` com `findAssetsDir()`, que tenta
+    primeiro caminhos relativos sem acento ("assets", "../assets", "../../assets") e só depois o
+    caminho completo. Usado no main.cpp e nos 3 testes.
+12. **No Windows com Ninja** o executável fica em `build\quarto.exe` (não em `build\Release\`), e no
+    PowerShell é preciso `.\` antes: `.\build\quarto.exe`.
 
 ## Divergências entre o plano e o material do professor
 

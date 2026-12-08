@@ -10,6 +10,8 @@
 #include "CameraPresets.h"
 #include "Framebuffer.h"
 
+#include "AssetsDir.h"
+
 #ifndef ASSETS_DIR
 #define ASSETS_DIR "assets"
 #endif
@@ -109,7 +111,7 @@ static void pixelOf(const Camera& camera, const Vector3& P, int size, int& col, 
 
 static void testPickAndRender()
 {
-    Scene scene = SceneBuilder::buildBedroom(ASSETS_DIR);
+    Scene scene = SceneBuilder::buildBedroom(findAssetsDir(ASSETS_DIR));
     Renderer renderer;
     int col, row;
     pixelOf(scene.camera, Vector3(7.8f, 0.95f, 1.37f), 500, col, row);   // centro do puxador

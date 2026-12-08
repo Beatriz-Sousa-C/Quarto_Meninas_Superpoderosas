@@ -12,6 +12,8 @@
 #include "Mesh.h"
 #include "Texture.h"
 
+#include "AssetsDir.h"
+
 #ifndef ASSETS_DIR
 #define ASSETS_DIR "assets"
 #endif
@@ -145,7 +147,7 @@ static void testAABBAndTexture()
           box.hitByRay(Ray(Vector3(0.5f, 0.5f, -1), Vector3(0, 0, 1)), EPS, INF));
 
     Texture wood;
-    bool loaded = wood.loadFromFile(std::string(ASSETS_DIR) + "/piso_madeira.png");
+    bool loaded = wood.loadFromFile(findAssetsDir(ASSETS_DIR) + "/piso_madeira.png");
     wood.tilesU = wood.tilesV = 4.f;
     Color a = wood.sample(0.05f, 0.05f), b = wood.sample(0.30f, 0.30f);   // 0.30 = 0.05 + 1/4
     check("Textura (extra): carrega e repete 4x (sample(0.05) == sample(0.30))",
