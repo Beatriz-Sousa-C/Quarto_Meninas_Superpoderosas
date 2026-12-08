@@ -31,7 +31,7 @@ Se abrir uma conversa nova com a IA, mande este arquivo junto (e o `memoria_pess
 | 10 Octante | src/scene/OctantCheck.cpp | pronto |
 | 11 Quarto | src/scene/SceneRoom.cpp | pronto (paredes, teto, janela vazada, moldura, porta) |
 | 12 Peças transformadas | src/scene/SceneTransformed.cpp | pronto |
-| 13 Luzes da cena | src/scene/SceneLights.cpp | pronto, **com os valores do plano** (ver perguntas) |
+| 13 Luzes da cena | src/scene/SceneLights.cpp | pronto, **calibrado** (ambiente 0.38, luz_teto 0.72) |
 | 14 Testes | tests/test_transforms.cpp | pronto |
 
 ## Como compilar e testar (enquanto não existe o CMake da Pessoa 3)
@@ -69,6 +69,9 @@ cmake --build build-p2
    para quando a Matrix4 existisse. Agora boxAt = escala + translação, como diz o contrato.
    O build provisório da Pessoa 1 (`tests/p1_provisorio`) passou a usar os `transform()` reais; o arquivo
    `tests/p1_provisorio/stubs_outras_pessoas.cpp` ficou sem uso (só apagar com autorização).
+10. **Luzes calibradas** (decisão dela, 08/12: "mais parecido com a imagem de referência"):
+   ambiente (0.38, 0.35, 0.36) e luz_teto (0.72, 0.67, 0.64), em vez de (0.25, 0.22, 0.24) e (0.45, 0.42, 0.40)
+   da tabela 4.3. Spot e sol continuam como na tabela. Os valores da tabela ficaram no comentário.
 9. **OctantCheck** tem tolerância de −1e-5 (cos(90°) em float dá −4e-8, não 0).
 
 ## Divergências entre o plano e o material do professor
@@ -80,9 +83,7 @@ cmake --build build-p2
 
 ## Perguntas em aberto para ela
 
-- Calibração das luzes: trocar 2 números em `src/scene/SceneLights.cpp`? Plano: ambiente 0.25 e
-  luz_teto 0.45 (quarto escuro). Sugestão: ambiente ≈ 0.38 e luz_teto ≈ 0.72 (mais claro). Comparação em
-  `docs/previa_p2.png` (meio: plano; direita: sugestão). Ainda sem resposta.
+- (nenhuma no momento)
 
 ## Pendências e combinações
 

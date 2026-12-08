@@ -96,7 +96,7 @@ O contrato completo atualizado está em `docs/contrato.h` (os arquivos de `heade
   a partir da `p1-geometria` (ou copiar esses arquivos sem mudar), para não haver duas versões dos mesmos arquivos.
 - Sugestão de luzes: anotada abaixo, como sugestão para a Pessoa 2.
 
-## Sugestões para a Pessoa 2 (de direção de arte, ela decide)
+## Sugestões para a Pessoa 2 (de direção de arte) — luzes APLICADAS em 08/12 na branch p2-transformacoes
 
 - **Luzes**: com os valores do plano (ambiente 0.25, pontual 0.45) o quarto fica escuro
   (comparação em `docs/previa_p1_iluminacao.png`). Na prévia ficou bom com:
