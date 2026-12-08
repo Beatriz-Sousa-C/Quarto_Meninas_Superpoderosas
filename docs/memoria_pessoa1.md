@@ -11,7 +11,7 @@ Atualizar a cada etapa. Se abrir uma conversa nova com a IA, mande este arquivo 
 
 ## Estado atual (08/12/2026)
 
-- Branch: `p1-geometria` (o plano pede uma branch por pessoa e PR para a `main`).
+- Branch: `p1-geometria`. Desenvolvimento em branches; **sem PR para a `main` até ela pedir**.
 - Todas as 10 etapas da Pessoa 1 feitas. `test_geometry`: **17/17 PASSOU** (9 de aceitação + 8 extras).
 - O repositório estava vazio, então também criei a base que seria da Etapa 0 (Pessoa 3):
   `header/` (todos os headers do contrato, copiados sem mudança) e `Vector3`, `Color`, `Ray`,
@@ -88,11 +88,23 @@ O contrato completo atualizado está em `docs/contrato.h` (os arquivos de `heade
 4. **Textura**: na aula 11 a imagem cobre o plano uma vez (fx, fz); nós repetimos 4×4 (tilesU, tilesV).
    É extensão, não conflito.
 
-## Perguntas em aberto para ela (08/12/2026)
+## Respostas dela (08/12/2026)
 
-- Posso abrir o PR da `p1-geometria` para a `main`? (precisa de autorização dela)
-- As Pessoas 2 e 3 já começaram código em algum lugar? (para evitar conflito com `header/` e os arquivos do professor que criei)
-- Passo a sugestão de luzes à Pessoa 2 como está?
+- **Sem PR para a `main` por enquanto**: o desenvolvimento continua em branches. Não abrir PR nem fazer merge sem ela pedir.
+- **As Pessoas 2 e 3 ainda não têm código.** A base que criei na `p1-geometria` (`header/`, Vector3,
+  Color, Ray, Framebuffer, `third_party/`) vale como base: as Pessoas 2 e 3 devem criar as branches delas
+  a partir da `p1-geometria` (ou copiar esses arquivos sem mudar), para não haver duas versões dos mesmos arquivos.
+- Sugestão de luzes: anotada abaixo, como sugestão para a Pessoa 2.
+
+## Sugestões para a Pessoa 2 (de direção de arte, ela decide)
+
+- **Luzes**: com os valores do plano (ambiente 0.25, pontual 0.45) o quarto fica escuro
+  (comparação em `docs/previa_p1_iluminacao.png`). Na prévia ficou bom com:
+  - luz ambiente ≈ (0.38, 0.35, 0.36);
+  - luz pontual "luz_teto" ≈ (0.72, 0.67, 0.64) (os valores do plano × 1.6);
+  - spot e sol como no plano.
+- **Sombra no teto**: a esfera da luminária bloqueia a luz pontual que está logo abaixo dela e deixa
+  um círculo escuro no teto. É fisicamente certo, mas fica feio; vale ela testar outra altura da luz.
 
 ## Pendências e combinações com as outras pessoas
 
@@ -103,9 +115,7 @@ O contrato completo atualizado está em `docs/contrato.h` (os arquivos de `heade
 - [ ] **Pessoa 2**: `Cylinder::transform` precisa funcionar para o disco da cabeceira
       (rotationX(90) e depois translation(5, 1.8, 0.2)); `Mesh::transform` + `rotationZ` para o coração.
       Até lá, com stubs, o disco fica na origem e o coração fica um quadrado.
-- [ ] **Pessoa 2 (sugestão de arte)**: com as luzes do plano a cena fica escura (ver `docs/previa_p1_iluminacao.png`).
-      Na prévia ficou bom com ambiente ≈ (0.38, 0.35, 0.36) e pontual ≈ (0.72, 0.67, 0.64).
-      A esfera da luminária faz uma sombra redonda escura no teto (fisicamente certo, mas feio).
+- [ ] **Pessoa 2**: passar a ela as "Sugestões para a Pessoa 2" acima.
 - [ ] **Pessoa 3**: no CMake, `Texture.cpp` inclui `"../third_party/stb_image.h"` (caminho relativo,
       funciona sem configurar nada). O `assetsDir` passado para `buildBedroom` deve apontar para `assets/`.
 - [ ] **Pessoa 3 (sugestão)**: na câmera padrão (1 ponto de fuga) a mesa e o tapete quase não aparecem;
