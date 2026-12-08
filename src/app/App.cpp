@@ -1,0 +1,203 @@
+// App.cpp  (dono: Pessoa 3) — laço principal, pick, teclado e salvar PNG.
+#define GL_SILENCE_DEPRECATION
+#include "App.h"
+#include <GLFW/glfw3.h>
+#include <filesystem>
+#include <iostream>
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl2.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION     // só neste .cpp: gera o código do stb_image_write
+#include "stb_image_write.h"
+#include "SceneBuilder.h"
+#include "CameraPresets.h"
+
+App::App(const std::string& assetsDir)
+    : assetsDir(assetsDir), scene(SceneBuilder::buildBedroom(assetsDir))
+{
+}
+
+// Cria a janela com contexto OpenGL LEGADO (sem pedir "core profile"): o
+// glDrawPixels precisa dele, principalmente no Mac. Depois liga o ImGui.
+bool App::initWindow()
+{
+    if (!glfwInit()) {
+        std::cerr << "Nao foi possivel iniciar o GLFW.\n";
+        return false;
+    }
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+    window = glfwCreateWindow(IMAGE_SIZE + PANEL_WIDTH, IMAGE_SIZE, "Quarto das Meninas Superpoderosas",
+                              nullptr, nullptr);
+    if (window == nullptr) {
+        glfwTerminate();
+        std::cerr << "Nao foi possivel criar a janela.\n";
+        return false;
+    }
+    glfwMakeContextCurrent(window);
+    glfwSwapInterval(1);
+    // Nossos callbacks primeiro; o ImGui (install_callbacks = true) chama os nossos depois dos dele.
+    glfwSetWindowUserPointer(window, this);
+    glfwSetMouseButtonCallback(window, mouseButtonCallback);
+    glfwSetKeyCallback(window, keyCallback);
+    ImGui::CreateContext();
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL2_Init();
+    return true;
+}
+
+void App::shutdown()
+{
+    ImGui_ImplOpenGL2_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+    glfwDestroyWindow(window);
+    glfwTerminate();
+}
+
+// Laço: só renderiza quando algo mudou (flag "dirty").
+int App::run()
+{
+    if (!initWindow()) return 1;
+    while (!glfwWindowShouldClose(window)) {
+        glfwPollEvents();
+        renderIfNeeded();
+        ImGui_ImplOpenGL2_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        drawPanel();
+        ImGui::Render();
+        drawImage();
+        ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+        glfwSwapBuffers(window);
+    }
+    shutdown();
+    return 0;
+}
+
+// Prévia de 250x250 (rápida) enquanto se mexe nos controles; 500x500 quando
+// pedido (botão "Renderizar 500x500", tecla R, ou antes de salvar).
+void App::renderIfNeeded()
+{
+    if (!dirty && !wantFinal) return;
+    int size = wantFinal ? IMAGE_SIZE : PREVIEW_SIZE;
+    image = Framebuffer(size, size);
+    renderer.render(scene, image);
+    dirty     = false;
+    wantFinal = false;
+}
+
+// Pick: a posição do cursor vem em coordenadas da JANELA (não do framebuffer,
+// que no Retina é 2x maior). A imagem ocupa 500x500 unidades da janela, então
+// o pixel é (x, y) direto numa imagem de 500x500: o mesmo raio da renderização final.
+void App::handleClick(double x, double y)
+{
+    if (x < 0 || y < 0 || x >= IMAGE_SIZE || y >= IMAGE_SIZE) return;
+    selected = renderer.pick(scene, static_cast<int>(x), static_cast<int>(y),
+                             IMAGE_SIZE, IMAGE_SIZE, pickHit);
+    openSelection = true;
+    if (selected >= 0) {
+        std::cout << "Pick: " << scene.objects[selected]->name << " (t = " << pickHit.t << ")\n";
+    }
+}
+
+// Teclado (plano B da interface): 1, 2, 3 presets; P, O, Q projeções;
+// + e - zoom; R renderiza 500x500; S salva PNG.
+void App::handleKey(int key)
+{
+    Camera& camera = scene.camera;
+    if (key == GLFW_KEY_1 || key == GLFW_KEY_2 || key == GLFW_KEY_3) applyPreset(key - GLFW_KEY_0);
+    else if (key == GLFW_KEY_P) { camera.projection = Projection::Perspective;  viewName = "perspectiva"; dirty = true; }
+    else if (key == GLFW_KEY_O) { applyPreset(4); }
+    else if (key == GLFW_KEY_Q) { applyPreset(5); }
+    else if (key == GLFW_KEY_EQUAL || key == GLFW_KEY_KP_ADD)      zoomWindow(0.8f);
+    else if (key == GLFW_KEY_MINUS || key == GLFW_KEY_KP_SUBTRACT) zoomWindow(1.25f);
+    else if (key == GLFW_KEY_R) wantFinal = true;
+    else if (key == GLFW_KEY_S) savePng();
+}
+
+// 1, 2, 3 = perspectiva com 1, 2, 3 pontos de fuga; 4 = ortográfica; 5 = oblíqua.
+void App::applyPreset(int presetNumber)
+{
+    Camera& camera = scene.camera;
+    if (presetNumber == 1) { CameraPresets::onePoint(camera);     viewName = "perspectiva_1pf"; }
+    if (presetNumber == 2) { CameraPresets::twoPoint(camera);     viewName = "perspectiva_2pf"; }
+    if (presetNumber == 3) { CameraPresets::threePoint(camera);   viewName = "perspectiva_3pf"; }
+    if (presetNumber == 4) { CameraPresets::orthographic(camera); viewName = "ortografica"; }
+    if (presetNumber == 5) { CameraPresets::oblique(camera);      viewName = "obliqua"; }
+    dirty = true;
+}
+
+// factor < 1: zoom in (janela menor); factor > 1: zoom out.
+void App::zoomWindow(float factor)
+{
+    scene.camera.zoom(factor);
+    viewName += (factor < 1.f) ? "_zoom_in" : "_zoom_out";
+    dirty = true;
+}
+
+// Centro da caixa envolvente do objeto selecionado: as rotações, escalas e
+// cisalhamentos do painel são feitos em torno dele: T(c) · M · T(-c).
+Vector3 App::selectedCenter() const
+{
+    AABB box = scene.objects[selected]->bounds();
+    return (box.min + box.max) / 2.f;
+}
+
+void App::applyToSelected(const Matrix4& M)
+{
+    if (selected < 0) return;
+    scene.objects[selected]->transform(M);
+    dirty = true;
+}
+
+// Desfaz as transformações do painel: monta a cena de novo, mas mantém a
+// câmera e as luzes como estão.
+void App::restoreScene()
+{
+    Camera camera = scene.camera;
+    Color  ambient = scene.ambientLight;
+    std::vector<std::shared_ptr<Light>> lights = scene.lights;
+    scene = SceneBuilder::buildBedroom(assetsDir);
+    scene.camera = camera;
+    scene.ambientLight = ambient;
+    scene.lights = lights;
+    selected = -1;
+    dirty = true;
+}
+
+// Salva a imagem 500x500 em output/<nome>.png (renderiza antes, se a tela
+// estiver com a prévia). Não sobrescreve: acrescenta _2, _3, ...
+void App::savePng()
+{
+    if (image.width() != IMAGE_SIZE) {
+        image = Framebuffer(IMAGE_SIZE, IMAGE_SIZE);
+        renderer.render(scene, image);
+    }
+    std::filesystem::create_directories("output");
+    std::string path = "output/" + viewName + ".png";
+    for (int n = 2; std::filesystem::exists(path); n++) {
+        path = "output/" + viewName + "_" + std::to_string(n) + ".png";
+    }
+    stbi_write_png(path.c_str(), IMAGE_SIZE, IMAGE_SIZE, 3, image.data(), IMAGE_SIZE * 3);
+    std::cout << "Imagem salva: " << path << "\n";
+}
+
+// Os callbacks do GLFW são funções "soltas": recuperamos o App pelo user pointer.
+// Se o mouse ou o teclado estiverem sobre o painel do ImGui, ignoramos.
+void App::mouseButtonCallback(GLFWwindow* w, int button, int action, int)
+{
+    if (ImGui::GetIO().WantCaptureMouse) return;
+    if (button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS) return;
+    App* app = static_cast<App*>(glfwGetWindowUserPointer(w));
+    double x, y;
+    glfwGetCursorPos(w, &x, &y);
+    app->handleClick(x, y);
+}
+
+void App::keyCallback(GLFWwindow* w, int key, int, int action, int)
+{
+    if (ImGui::GetIO().WantCaptureKeyboard) return;
+    if (action != GLFW_PRESS) return;
+    if (key == GLFW_KEY_ESCAPE) { glfwSetWindowShouldClose(w, GLFW_TRUE); return; }
+    static_cast<App*>(glfwGetWindowUserPointer(w))->handleKey(key);
+}
