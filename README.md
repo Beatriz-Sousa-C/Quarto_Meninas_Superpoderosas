@@ -49,7 +49,8 @@ Cada teste imprime PASSOU ou FALHOU.
 
 ## Atalhos de teclado (plano B da interface)
 `1` `2` `3`: perspectiva com 1, 2 e 3 pontos de fuga · `P`: perspectiva · `O`: ortográfica ·
-`Q`: oblíqua · `+` `-`: zoom in e zoom out · `R`: renderizar 500x500 · `S`: salvar PNG em `output/` · `Esc`: sair.
+`Q`: oblíqua · `+` `-`: zoom in e zoom out · `W` `A` `S` `D`: andar com a câmera (frente, esquerda, trás, direita) ·
+`R`: renderizar 500x500 · `Ctrl+S` (`Cmd+S` no Mac): salvar PNG em `output/` · `Esc`: sair.
 
 ## Onde está cada coisa
 `docs/contrato.h` (contrato da equipe), `docs/memoria_pessoa*.md` (estado e decisões),

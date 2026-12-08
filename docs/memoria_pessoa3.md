@@ -67,6 +67,9 @@ Os builds provisórios `tests/p1_provisorio` e `tests/p2_provisorio` não são m
    descritivo (perspectiva_1pf, perspectiva_2pf, ortografica, obliqua, ..._zoom_in) e sem sobrescrever (_2, _3).
 8. **Restaurar cena** monta o quarto de novo, mas mantém a câmera e as luzes atuais.
 9. Tecla extra **R** (renderizar 500x500), além das do plano; **Esc** fecha.
+   **W/A/S/D** (pedido dela, 08/12) andam com a câmera: W = −kc (frente), S = +kc, A = −ic, D = +ic,
+   passo 0.25; E, At e Up andam o mesmo vetor (translação da câmera, a orientação não muda); segurar a
+   tecla repete. Por isso **salvar PNG passou de S para Ctrl+S** (Cmd+S no Mac); o botão do painel continua.
 10. `.gitignore` ganhou `output/` (imagens salvas não vão para o repositório).
 11. **Pasta assets no Windows com acentos** (08/12, problema visto no PC dela: "piso sem textura",
     caminho com "Computação Gráfica"): novo `header/AssetsDir.h` com `findAssetsDir()`, que tenta

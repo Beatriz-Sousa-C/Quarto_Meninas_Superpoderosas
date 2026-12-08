@@ -70,6 +70,7 @@ void App::drawCameraPanel()
     if (ImGui::Button("Zoom in")) zoomWindow(0.8f);
     ImGui::SameLine();
     if (ImGui::Button("Zoom out")) zoomWindow(1.25f);
+    ImGui::TextDisabled("W/S: frente/tras   A/D: lados");
 }
 
 // Perspectiva, ortográfica ou oblíqua; φ e L da oblíqua.

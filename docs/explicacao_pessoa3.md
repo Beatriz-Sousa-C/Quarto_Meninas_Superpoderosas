@@ -97,6 +97,11 @@ Arestas **paralelas ao plano da janela** continuam paralelas na imagem; as outra
 - O OpenGL só mostra os pixels (glDrawPixels); toda a imagem vem do nosso ray casting.
 - Só renderiza quando algo muda: prévia 250x250 ampliada; botão/tecla R para 500x500; Salvar PNG em `output/`.
 - Cliques sobre o painel são ignorados (ImGui::GetIO().WantCaptureMouse).
+- **W/A/S/D**: andam com a câmera somando o mesmo vetor a E, At e Up (os três são PONTOS):
+  W = −kc·passo (frente, a câmera olha para −kc), S = +kc·passo, A = −ic·passo, D = +ic·passo.
+  Como os três andam juntos, Kc = E − At e Upv = Up − E não mudam: é uma translação da câmera.
+  Pergunta: por que o Up também precisa andar? (Resposta: Up é um ponto; se ficasse parado,
+  Upv = Up − E mudaria e a câmera giraria.)
 
 ---
 

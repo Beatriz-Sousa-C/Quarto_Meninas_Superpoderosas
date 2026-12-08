@@ -18,6 +18,7 @@ public:
     static const int IMAGE_SIZE   = 500;   // imagem final 500x500 (barema: pelo menos 500x500)
     static const int PREVIEW_SIZE = 250;   // prévia enquanto os controles mudam
     static const int PANEL_WIDTH  = 350;
+    static constexpr float CAMERA_STEP = 0.25f;   // quanto W, A, S, D andam (unidades do mundo)
 
     explicit App(const std::string& assetsDir);
     int run();                             // abre a janela e roda até fechar
@@ -54,7 +55,8 @@ private:
     void shutdown();
     void renderIfNeeded();
     void handleClick(double x, double y);
-    void handleKey(int key);
+    void handleKey(int key, int mods);
+    void moveCamera(int key);            // W, A, S, D: anda com a câmera
     void applyPreset(int presetNumber);
     void zoomWindow(float factor);
     void applyToSelected(const Matrix4& M);

@@ -101,18 +101,41 @@ void App::handleClick(double x, double y)
 }
 
 // Teclado (plano B da interface): 1, 2, 3 presets; P, O, Q projeções;
-// + e - zoom; R renderiza 500x500; S salva PNG.
-void App::handleKey(int key)
+// + e - zoom; W, A, S, D andam com a câmera; R renderiza 500x500;
+// Ctrl+S (Cmd+S no Mac) salva PNG.
+void App::handleKey(int key, int mods)
 {
     Camera& camera = scene.camera;
-    if (key == GLFW_KEY_1 || key == GLFW_KEY_2 || key == GLFW_KEY_3) applyPreset(key - GLFW_KEY_0);
+    bool saveShortcut = (mods & (GLFW_MOD_CONTROL | GLFW_MOD_SUPER)) != 0;
+    if (key == GLFW_KEY_S && saveShortcut) savePng();
+    else if (key == GLFW_KEY_W || key == GLFW_KEY_A || key == GLFW_KEY_S || key == GLFW_KEY_D) moveCamera(key);
+    else if (key == GLFW_KEY_1 || key == GLFW_KEY_2 || key == GLFW_KEY_3) applyPreset(key - GLFW_KEY_0);
     else if (key == GLFW_KEY_P) { camera.projection = Projection::Perspective;  viewName = "perspectiva"; dirty = true; }
     else if (key == GLFW_KEY_O) { applyPreset(4); }
     else if (key == GLFW_KEY_Q) { applyPreset(5); }
     else if (key == GLFW_KEY_EQUAL || key == GLFW_KEY_KP_ADD)      zoomWindow(0.8f);
     else if (key == GLFW_KEY_MINUS || key == GLFW_KEY_KP_SUBTRACT) zoomWindow(1.25f);
     else if (key == GLFW_KEY_R) wantFinal = true;
-    else if (key == GLFW_KEY_S) savePng();
+}
+
+// Anda com a câmera como num jogo: W para frente, S para trás, A para a
+// esquerda, D para a direita. "Frente" é a direção da visada, -kc; "direita" é ic.
+// É uma TRANSLAÇÃO da câmera: E, At e Up (que também é um ponto) andam o
+// mesmo vetor, então a direção da visada e a orientação não mudam.
+void App::moveCamera(int key)
+{
+    Camera& camera = scene.camera;
+    Vector3 step;
+    if (key == GLFW_KEY_W) step = -camera.kc * CAMERA_STEP;
+    if (key == GLFW_KEY_S) step =  camera.kc * CAMERA_STEP;
+    if (key == GLFW_KEY_A) step = -camera.ic * CAMERA_STEP;
+    if (key == GLFW_KEY_D) step =  camera.ic * CAMERA_STEP;
+    camera.eye = camera.eye + step;
+    camera.at  = camera.at  + step;
+    camera.up  = camera.up  + step;
+    camera.updateBasis();
+    viewName = "camera_personalizada";
+    dirty = true;
 }
 
 // 1, 2, 3 = perspectiva com 1, 2, 3 pontos de fuga; 4 = ortográfica; 5 = oblíqua.
@@ -194,10 +217,13 @@ void App::mouseButtonCallback(GLFWwindow* w, int button, int action, int)
     app->handleClick(x, y);
 }
 
-void App::keyCallback(GLFWwindow* w, int key, int, int action, int)
+// Segurar W, A, S ou D repete o movimento (GLFW_REPEAT); as outras teclas só no aperto.
+void App::keyCallback(GLFWwindow* w, int key, int, int action, int mods)
 {
     if (ImGui::GetIO().WantCaptureKeyboard) return;
-    if (action != GLFW_PRESS) return;
+    bool isMoveKey = (key == GLFW_KEY_W || key == GLFW_KEY_A || key == GLFW_KEY_S || key == GLFW_KEY_D);
+    bool repeatMove = (action == GLFW_REPEAT && isMoveKey && (mods & GLFW_MOD_CONTROL) == 0);
+    if (action != GLFW_PRESS && !repeatMove) return;
     if (key == GLFW_KEY_ESCAPE) { glfwSetWindowShouldClose(w, GLFW_TRUE); return; }
-    static_cast<App*>(glfwGetWindowUserPointer(w))->handleKey(key);
+    static_cast<App*>(glfwGetWindowUserPointer(w))->handleKey(key, mods);
 }

@@ -2,7 +2,7 @@
 
 Antes de começar: compilar em **Release** (`cmake --build build`), rodar os três testes
 (todos PASSOU) e deixar as imagens de reserva em `output/` (ver o fim do arquivo).
-Abrir o app com `./build/quarto`. Atalhos: 1/2/3 presets, P/O/Q projeções, +/- zoom, R render 500x500, S salvar.
+Abrir o app com `./build/quarto`. Atalhos: 1/2/3 presets, P/O/Q projeções, +/- zoom, W/A/S/D andar com a câmera, R render 500x500, Ctrl+S salvar.
 
 Quem fala: **P1** = Geometria e Aparência, **P2** = Transformações e Iluminação,
 **P3** = Câmera, Projeções e Interação. Qualquer um precisa saber responder qualquer parte
@@ -20,7 +20,7 @@ Quem fala: **P1** = Geometria e Aparência, **P2** = Transformações e Ilumina�
 | 6 | 5.1 Pick | Mesmo passo: explicar que o clique usa o MESMO raio da renderização | P3 |
 | 7 | 1.3.2 Quatro materiais | Painel do objeto: o campo **Material** muda a cada clique (colcha_verde_docinho, puxador_dourado...) | P1 |
 | 8 | 1.3.3 Textura | **Zoom in** (botão ou `+`) sobre o piso de madeira | P1 |
-| 9 | 2.1 Eye, At, Up | Painel **Camera**: mudar Eye (ex.: x de 5 para 6) e mostrar a imagem mudando; explicar Up como ponto | P3 |
+| 9 | 2.1 Eye, At, Up | Painel **Camera**: mudar Eye (ex.: x de 5 para 6) e mostrar a imagem mudando; explicar Up como ponto. Atalho: W/A/S/D anda com a câmera (E, At e Up andam juntos) | P3 |
 | 10 | 2.2 d e janela | Mudar d e xmin/xmax/ymin/ymax no painel | P3 |
 | 11 | 3.1.1 Zoom in e zoom out | Botões **Zoom in** / **Zoom out**; depois o mesmo efeito mudando d | P3 |
 | 12 | 3.1.2 1, 2 e 3 pontos de fuga | Botões **1 ponto**, **2 pontos**, **3 pontos** (ou teclas 1, 2, 3); apontar as arestas convergindo | P3 |
