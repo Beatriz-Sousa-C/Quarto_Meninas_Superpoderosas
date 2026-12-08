@@ -1,4 +1,4 @@
-// CONTRATO DA EQUIPE — versão 4 (08/12/2026)
+// CONTRATO DA EQUIPE — versão 5 (08/12/2026)
 // Mudanças em relação à versão 1 (fidelidade ao material do professor; levar à equipe):
 //   1) Mesh: estrutura da aula (listas de vértices, ARESTAS e faces; face = 3 arestas).
 //      Face passou de {a, b, c, normal} para {e1, e2, e3, normal}; novos membros:
@@ -8,6 +8,8 @@
 //      Antes: Quaternion(float w, float x, float y, float z). Produto = eq. 11; matriz = eq. 27.
 //   4) (v4) Matrix4::normalMatrix() = (M^-1)^T (matriz das normais do professor) e
 //      Mesh::recomputeBounds(). O Mesh::transform leva as normais com (M^-1)^T.
+//   5) (v5) Camera na notação da aula 12: base ic, jc, kc (antes u, v, w) e as matrizes
+//      cameraToWorld() (M_c->w) e worldToCamera() (M_w->c).
 // Os arquivos de header/ no repositório já estão nesta versão.
 
 // ===== header/AABB.h  (dono: Pessoa 1)
@@ -326,23 +328,28 @@ public:
 };
 
 // ===== header/Camera.h  (dono: Pessoa 3)
+// CONTRATO v5 (08/12/2026): a base da câmera usa a notação da aula 12 do professor
+// (ic, jc, kc no lugar de u, v, w) e ganhou as matrizes M_c->w e M_w->c da aula.
 #pragma once
 #include "Ray.h"
+#include "Matrix4.h"
 
 enum class Projection { Perspective, Orthographic, Oblique };
 
 class Camera {
 public:
-    Vector3 eye, at, up;                        // up é um PONTO (view-up point): vup = up - eye
+    Vector3 eye, at, up;                        // E, At e Up (Up é um PONTO: Upv = Up - E)
     float   d = 1.f;                            // distância focal (janela no plano z = -d)
     float   xmin = -1.f, xmax = 1.f, ymin = -1.f, ymax = 1.f;  // janela em coord. de câmera
     Projection projection       = Projection::Perspective;
     float   obliqueAngleDegrees = 45.f;         // ângulo φ da projeção oblíqua
-    float   obliqueFactor       = 0.5f;         // 1.0 = cavaleira, 0.5 = cabinet
-    Vector3 u, v, w;                            // base da câmera (calculada)
+    float   obliqueFactor       = 0.5f;         // L: 1.0 = cavaleira, 0.5 = cabinet
+    Vector3 ic, jc, kc;                         // base da câmera (aula 12), calculada em updateBasis
 
     Camera();
     void    updateBasis();                      // chamar sempre que eye/at/up mudarem
+    Matrix4 cameraToWorld() const;              // M_c->w: colunas ic, jc, kc e E
+    Matrix4 worldToCamera() const;              // M_w->c: linhas ic, jc, kc e -(ic·E), -(jc·E), -(kc·E)
     Vector3 pixelOnWindow(int col, int row, int width, int height) const; // centro do pixel, no MUNDO
     Ray     rayForPixel  (int col, int row, int width, int height) const;
     void    zoom(float factor);                 // factor < 1: zoom in (janela menor)
