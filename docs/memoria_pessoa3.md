@@ -66,6 +66,10 @@ Os builds provisórios `tests/p1_provisorio` e `tests/p2_provisorio` não são m
    ser o centro dele (antes o eixo passava pela origem e o objeto ia parar fora do quarto). O painel
    mostra o resultado de cada transformação: em vermelho se foi recusada (cisalhamento ou escala não
    uniforme em esfera, cilindro ou cone) ou se o objeto saiu do 1º octante; em verde se deu certo.
+   (14/12) Painel Luzes ganhou Posicao (pontual e spot), Aponta para (spot) e Direcao (viaja) (sol);
+   as direções são normalizadas ao digitar. Painel do objeto ganhou Cor (kd = ka), Brilho ks e Expoente m:
+   muda só o objeto clicado (cada objeto tem a própria cópia do material); com textura (piso) não tem efeito.
+   As cores do painel aparecem de 0 a 1 (ImGuiColorEditFlags_Float), iguais ao código.
 5. **Pick**: posição do cursor em coordenadas da JANELA; a imagem ocupa 500x500 dela, então o pixel é
    (x, y) numa imagem 500x500, o mesmo raio da renderização final. O painel do objeto abre sozinho.
 6. **App em 3 arquivos da mesma classe**: App.cpp (laço, pick, teclado, salvar), Display.cpp

@@ -3,7 +3,9 @@
 #include "App.h"
 #include <memory>
 #include "imgui.h"
+#include "PointLight.h"
 #include "SpotLight.h"
+#include "DirectionalLight.h"
 
 // Edita um Vector3 com 3 caixas de número; devolve true se mudou.
 static bool editVector(const char* label, Vector3& v)
@@ -15,10 +17,12 @@ static bool editVector(const char* label, Vector3& v)
 }
 
 // Edita uma Color com o seletor de cor do ImGui; devolve true se mudou.
+// ImGuiColorEditFlags_Float: mostra R, G, B de 0 a 1 (como no código e nas aulas),
+// e não de 0 a 255, que é o padrão do ImGui.
 static bool editColor(const char* label, Color& c)
 {
     float values[3] = { c.r, c.g, c.b };
-    if (!ImGui::ColorEdit3(label, values)) return false;
+    if (!ImGui::ColorEdit3(label, values, ImGuiColorEditFlags_Float)) return false;
     c = Color(values[0], values[1], values[2]);
     return true;
 }
@@ -98,19 +102,66 @@ void App::drawProjectionPanel()
     if (ImGui::Button("Preset obliqua")) applyPreset(5);
 }
 
-// Liga/desliga e intensidade de cada luz; corte do spot; luz ambiente.
+// Edita uma DIREÇÃO: depois de digitada, é normalizada (as luzes guardam direções
+// unitárias). Um vetor nulo não é direção: nesse caso o valor antigo fica.
+static bool editDirection(const char* label, Vector3& d)
+{
+    Vector3 typed = d;
+    if (!editVector(label, typed)) return false;
+    if (typed.length() < 1e-6f) return false;
+    d = typed.normalized();
+    return true;
+}
+
+// Por luz: liga/desliga, intensidade e, conforme o tipo,
+//   pontual    -> posição;
+//   spot       -> posição, direção (para onde aponta) e corte;
+//   direcional -> direção em que a luz VIAJA (não tem posição: está "no infinito").
+// Luz ambiente: só a cor.
 void App::drawLightsPanel()
 {
     if (editColor("Ambiente", scene.ambientLight)) dirty = true;
     for (size_t i = 0; i < scene.lights.size(); i++) {
         Light& light = *scene.lights[i];
         ImGui::PushID(static_cast<int>(i));
+        ImGui::Separator();
         if (ImGui::Checkbox(light.name.c_str(), &light.enabled)) dirty = true;
         if (editColor("Intensidade", light.intensity)) dirty = true;
-        std::shared_ptr<SpotLight> spot = std::dynamic_pointer_cast<SpotLight>(scene.lights[i]);
-        if (spot && ImGui::SliderFloat("Corte (graus)", &spot->cutoffDegrees, 5.f, 89.f)) dirty = true;
+        std::shared_ptr<PointLight>       point = std::dynamic_pointer_cast<PointLight>(scene.lights[i]);
+        std::shared_ptr<SpotLight>        spot  = std::dynamic_pointer_cast<SpotLight>(scene.lights[i]);
+        std::shared_ptr<DirectionalLight> sun   = std::dynamic_pointer_cast<DirectionalLight>(scene.lights[i]);
+        if (point && editVector("Posicao", point->position)) dirty = true;
+        if (spot) {
+            if (editVector("Posicao", spot->position)) dirty = true;
+            if (editDirection("Aponta para", spot->direction)) dirty = true;
+            if (ImGui::SliderFloat("Corte (graus)", &spot->cutoffDegrees, 5.f, 89.f)) dirty = true;
+        }
+        if (sun && editDirection("Direcao (viaja)", sun->direction)) dirty = true;
         ImGui::PopID();
     }
+}
+
+// Cor e brilho do objeto clicado. Cada objeto tem a PRÓPRIA cópia do material,
+// então só ele muda (os outros do mesmo material ficam como estavam).
+// Convenção da paleta: ka = kd, então a cor muda as duas.
+// Com textura (o piso), a cor da imagem substitui kd e ka: o campo não tem efeito.
+void App::drawMaterialEditor()
+{
+    Material& material = scene.objects[selected]->material;
+    if (material.texture != nullptr) {
+        ImGui::TextDisabled("Objeto com textura: a cor vem da imagem.");
+        return;
+    }
+    if (editColor("Cor (kd = ka)", material.kd)) {
+        material.ka = material.kd;
+        dirty = true;
+    }
+    float ks = material.ks.r;                     // a paleta usa o mesmo ks em R, G e B
+    if (ImGui::SliderFloat("Brilho ks", &ks, 0.f, 1.f)) {
+        material.ks = Color(ks, ks, ks);
+        dirty = true;
+    }
+    if (ImGui::SliderFloat("Expoente m", &material.shininess, 1.f, 128.f)) dirty = true;
 }
 
 // Dados do pick e as transformações sobre o objeto clicado.
@@ -125,6 +176,7 @@ void App::drawSelectionPanel()
     ImGui::Text("Material: %s", pickHit.material->name.c_str());
     ImGui::Text("Ponto: (%.2f, %.2f, %.2f)", pickHit.point.x, pickHit.point.y, pickHit.point.z);
     ImGui::Text("t = %.3f", pickHit.t);
+    drawMaterialEditor();
     ImGui::Separator();
     drawRigidTransforms();
     drawShapeTransforms();

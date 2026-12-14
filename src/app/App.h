@@ -84,4 +84,5 @@ private:
     void drawRigidTransforms();          // transladar, girar em x/y/z, girar em eixo arbitrário
     void drawShapeTransforms();          // escalar, cisalhar, espelhar
     void drawStatus();                   // resultado da última transformação
+    void drawMaterialEditor();           // cor e brilho do objeto clicado
 };
