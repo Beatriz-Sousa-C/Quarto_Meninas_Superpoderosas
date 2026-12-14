@@ -9,8 +9,11 @@
 #include "imgui_impl_opengl2.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION     // só neste .cpp: gera o código do stb_image_write
 #include "stb_image_write.h"
+#include <cstdio>
 #include "SceneBuilder.h"
 #include "CameraPresets.h"
+#include "Mesh.h"
+#include "Quad.h"
 
 App::App(const std::string& assetsDir)
     : assetsDir(assetsDir), scene(SceneBuilder::buildBedroom(assetsDir))
@@ -95,8 +98,15 @@ void App::handleClick(double x, double y)
     selected = renderer.pick(scene, static_cast<int>(x), static_cast<int>(y),
                              IMAGE_SIZE, IMAGE_SIZE, pickHit);
     openSelection = true;
+    statusMessage.clear();
     if (selected >= 0) {
         std::cout << "Pick: " << scene.objects[selected]->name << " (t = " << pickHit.t << ")\n";
+        // O eixo arbitrário e o plano do espelho começam passando pelo centro do
+        // objeto clicado. (Com o eixo pela origem, girar um objeto longe dela o
+        // arremessava para fora do quarto, até para baixo do piso.)
+        Vector3 c = selectedCenter();
+        axisPoint[0]   = c.x;  axisPoint[1]   = c.y;  axisPoint[2]   = c.z;
+        mirrorPoint[0] = c.x;  mirrorPoint[1] = c.y;  mirrorPoint[2] = c.z;
     }
 }
 
@@ -166,11 +176,41 @@ Vector3 App::selectedCenter() const
     return (box.min + box.max) / 2.f;
 }
 
-void App::applyToSelected(const Matrix4& M)
+// Aplica M no objeto clicado e escreve o resultado no painel (statusMessage):
+//  1) Esfera, cilindro e cone só aceitam similaridades (rotação, translação,
+//     espelho, escala uniforme): é a mesma regra do transform() deles
+//     (ObjectTransforms.cpp). Aqui só avisamos NA TELA, em vez de só no console.
+//  2) Depois de transformar, conferimos se o objeto continua no 1º octante
+//     (mesmo teste do OctantCheck: o canto mínimo da caixa envolvente >= 0).
+void App::applyToSelected(const Matrix4& M, const std::string& action)
 {
     if (selected < 0) return;
-    scene.objects[selected]->transform(M);
+    Object& object = *scene.objects[selected];
+    bool acceptsAnyAffine = dynamic_cast<Mesh*>(&object) != nullptr
+                         || dynamic_cast<Quad*>(&object) != nullptr;
+    float k;
+    if (!acceptsAnyAffine && !M.isSimilarity(k)) {
+        statusMessage = action + " recusado: esfera, cilindro e cone so aceitam rotacao, "
+                        "translacao, espelho e escala uniforme (cisalhada, a esfera vira "
+                        "elipsoide e a formula de intersecao deixa de valer). Use uma malha.";
+        statusIsWarning = true;
+        return;
+    }
+    object.transform(M);
     dirty = true;
+    Vector3 minimum = object.bounds().min;
+    const float tolerance = -1e-5f;
+    if (minimum.x < tolerance || minimum.y < tolerance || minimum.z < tolerance) {
+        char text[200];
+        std::snprintf(text, sizeof(text), "%s aplicado, mas o objeto SAIU do 1o octante: "
+                      "min = (%.2f, %.2f, %.2f). Use \"Restaurar cena\".",
+                      action.c_str(), minimum.x, minimum.y, minimum.z);
+        statusMessage   = text;
+        statusIsWarning = true;
+    } else {
+        statusMessage   = action + " aplicado.";
+        statusIsWarning = false;
+    }
 }
 
 // Desfaz as transformações do painel: monta a cena de novo, mas mantém a
@@ -185,6 +225,7 @@ void App::restoreScene()
     scene.ambientLight = ambient;
     scene.lights = lights;
     selected = -1;
+    statusMessage.clear();
     dirty = true;
 }
 

@@ -49,6 +49,12 @@ private:
     float shearBy[6]     = {0.3f, 0.f, 0.f, 0.f, 0.f, 0.f};   // xy, xz, yx, yz, zx, zy
     float mirrorPoint[3] = {2.8f, 0.f, 6.2f};
     float mirrorNormal[3]= {1.f, 0.f, 1.f};
+    // Ao clicar num objeto, axisPoint e mirrorPoint passam a ser o CENTRO dele:
+    // o eixo e o plano passam pelo objeto e ele gira/espelha "no lugar".
+
+    // Resultado da última transformação do painel (aparece embaixo dos botões)
+    std::string statusMessage;
+    bool        statusIsWarning = false;
 
     // App.cpp
     bool initWindow();
@@ -59,7 +65,7 @@ private:
     void moveCamera(int key);            // W, A, S, D: anda com a câmera
     void applyPreset(int presetNumber);
     void zoomWindow(float factor);
-    void applyToSelected(const Matrix4& M);
+    void applyToSelected(const Matrix4& M, const std::string& action);
     Vector3 selectedCenter() const;
     void restoreScene();
     void savePng();
@@ -77,4 +83,5 @@ private:
     void drawSelectionPanel();
     void drawRigidTransforms();          // transladar, girar em x/y/z, girar em eixo arbitrário
     void drawShapeTransforms();          // escalar, cisalhar, espelhar
+    void drawStatus();                   // resultado da última transformação
 };

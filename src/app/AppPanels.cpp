@@ -128,7 +128,18 @@ void App::drawSelectionPanel()
     ImGui::Separator();
     drawRigidTransforms();
     drawShapeTransforms();
+    drawStatus();
     if (ImGui::Button("Restaurar cena")) restoreScene();
+}
+
+// Resultado da última transformação: vermelho = recusada ou fora do 1º octante; verde = ok.
+void App::drawStatus()
+{
+    if (statusMessage.empty()) return;
+    ImVec4 color = statusIsWarning ? ImVec4(1.f, 0.45f, 0.45f, 1.f) : ImVec4(0.5f, 0.9f, 0.5f, 1.f);
+    ImGui::PushStyleColor(ImGuiCol_Text, color);
+    ImGui::TextWrapped("%s", statusMessage.c_str());
+    ImGui::PopStyleColor();
 }
 
 // Translação; rotação em x, y ou z em torno do centro do objeto; eixo arbitrário (quatérnio).
@@ -138,39 +149,42 @@ void App::drawRigidTransforms()
     Matrix4 toOrigin = Matrix4::translation(-c.x, -c.y, -c.z), back = Matrix4::translation(c.x, c.y, c.z);
     ImGui::InputFloat3("t", translateBy, "%.2f");
     if (ImGui::Button("Transladar"))
-        applyToSelected(Matrix4::translation(translateBy[0], translateBy[1], translateBy[2]));
+        applyToSelected(Matrix4::translation(translateBy[0], translateBy[1], translateBy[2]), "Translacao");
     ImGui::Combo("eixo", &rotationAxis, "x\0y\0z\0");
     ImGui::InputFloat("graus", &rotationDeg, 5.f, 15.f, "%.1f");
     if (ImGui::Button("Girar (em torno do centro)")) {
         Matrix4 R = (rotationAxis == 0) ? Matrix4::rotationX(rotationDeg)
                   : (rotationAxis == 1) ? Matrix4::rotationY(rotationDeg) : Matrix4::rotationZ(rotationDeg);
-        applyToSelected(back * R * toOrigin);
+        applyToSelected(back * R * toOrigin, "Rotacao");
     }
-    ImGui::InputFloat3("ponto do eixo", axisPoint, "%.2f");
+    ImGui::InputFloat3("ponto do eixo", axisPoint, "%.2f");     // começa no centro do objeto
     ImGui::InputFloat3("direcao do eixo", axisDir, "%.2f");
     ImGui::InputFloat("graus (eixo)", &axisDeg, 5.f, 15.f, "%.1f");
     if (ImGui::Button("Girar no eixo arbitrario (quaternio)"))
         applyToSelected(Matrix4::rotationAroundAxis(Vector3(axisPoint[0], axisPoint[1], axisPoint[2]),
-                                                    Vector3(axisDir[0], axisDir[1], axisDir[2]), axisDeg));
+                                                    Vector3(axisDir[0], axisDir[1], axisDir[2]), axisDeg),
+                        "Rotacao no eixo arbitrario");
 }
 
 // Escala e cisalhamento em torno do centro; espelho em plano dado por ponto e normal.
-// (Esfera, cilindro e cone recusam escala não uniforme e cisalhamento: ver console.)
+// (Esfera, cilindro e cone recusam escala não uniforme e cisalhamento: o aviso aparece no painel.)
 void App::drawShapeTransforms()
 {
     Vector3 c = selectedCenter();
     Matrix4 toOrigin = Matrix4::translation(-c.x, -c.y, -c.z), back = Matrix4::translation(c.x, c.y, c.z);
     ImGui::InputFloat3("s", scaleBy, "%.2f");
     if (ImGui::Button("Escalar"))
-        applyToSelected(back * Matrix4::scale(scaleBy[0], scaleBy[1], scaleBy[2]) * toOrigin);
+        applyToSelected(back * Matrix4::scale(scaleBy[0], scaleBy[1], scaleBy[2]) * toOrigin, "Escala");
     ImGui::InputFloat3("xy xz yx", shearBy, "%.2f");
     ImGui::InputFloat3("yz zx zy", shearBy + 3, "%.2f");
     if (ImGui::Button("Cisalhar"))
         applyToSelected(back * Matrix4::shear(shearBy[0], shearBy[1], shearBy[2],
-                                              shearBy[3], shearBy[4], shearBy[5]) * toOrigin);
-    ImGui::InputFloat3("ponto do plano", mirrorPoint, "%.2f");
+                                              shearBy[3], shearBy[4], shearBy[5]) * toOrigin,
+                        "Cisalhamento");
+    ImGui::InputFloat3("ponto do plano", mirrorPoint, "%.2f");   // começa no centro do objeto
     ImGui::InputFloat3("normal do plano", mirrorNormal, "%.2f");
     if (ImGui::Button("Espelhar"))
         applyToSelected(Matrix4::mirror(Vector3(mirrorPoint[0], mirrorPoint[1], mirrorPoint[2]),
-                                        Vector3(mirrorNormal[0], mirrorNormal[1], mirrorNormal[2])));
+                                        Vector3(mirrorNormal[0], mirrorNormal[1], mirrorNormal[2])),
+                        "Espelho");
 }

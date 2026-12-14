@@ -54,11 +54,18 @@ Os builds provisórios `tests/p1_provisorio` e `tests/p2_provisorio` não são m
    coordenadas de câmera. Com o sinal do plano, a profundidade descia para a esquerda e a imagem
    mostrava quase só o teto. Assim, φ é o ângulo em que a profundidade aparece na imagem (subindo
    para a direita), como nos desenhos cavaleira/cabinet. O ângulo com a normal continua arctg(L).
-3. **Janelas da ortográfica e da oblíqua**: ortográfica ±2.9 (o plano dizia ±3.2, que mostrava céu
-   abaixo do piso e acima do teto); oblíqua com centro (1.0, 0.3) e meia-largura 3.6, para caber a cama,
-   a mesa e o tapete (o fundo do quarto aparece deslocado L·profundidade·(cos φ, sen φ)).
+3. **Janelas da ortográfica e da oblíqua**: nelas cada raio nasce no seu ponto da janela, então a janela
+   tem de caber dentro do quarto (altura de no máximo 5.8). Ortográfica: olho (5, 2.9, 9.5), ±2.9 (o plano
+   dizia ±3.2, que mostrava céu abaixo do piso e acima do teto). Oblíqua (14/12): olho (5, 2.9, 8.3), centro
+   (0.8, 0), meia-largura 2.9. A versão anterior (olho z = 9.5, centro (1.0, 0.3), meia-largura 3.6) ia de
+   y = −0.3 a 6.9 e mostrava uma faixa de céu embaixo e a face de fora do teto em cima. Olho mais perto =
+   menos deslocamento L·profundidade·(cos φ, sen φ): cabem coração, cama, mesa, uma cadeira e o tapete.
 4. **Transformações do painel em torno do centro do objeto** (T(c)·M·T(−c), c = centro da caixa
    envolvente) para girar, escalar e cisalhar; translação e espelho usam a matriz direto.
+   (14/12) Ao clicar num objeto, o ponto do eixo arbitrário e o ponto do plano do espelho passam a
+   ser o centro dele (antes o eixo passava pela origem e o objeto ia parar fora do quarto). O painel
+   mostra o resultado de cada transformação: em vermelho se foi recusada (cisalhamento ou escala não
+   uniforme em esfera, cilindro ou cone) ou se o objeto saiu do 1º octante; em verde se deu certo.
 5. **Pick**: posição do cursor em coordenadas da JANELA; a imagem ocupa 500x500 dela, então o pixel é
    (x, y) numa imagem 500x500, o mesmo raio da renderização final. O painel do objeto abre sozinho.
 6. **App em 3 arquivos da mesma classe**: App.cpp (laço, pick, teclado, salvar), Display.cpp
