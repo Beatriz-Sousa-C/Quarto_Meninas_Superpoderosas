@@ -1,6 +1,6 @@
-// Texture.cpp  (dono: Pessoa 1)
+// Texture.cpp  (dono: Thayná)
 //
-// Textura = imagem m x m (aula 11). Para um ponto PI de uma superfície,
+// Textura = imagem m x m. Para um ponto PI de uma superfície,
 // calculamos frações (fx, fy) entre 0 e 1 (no nosso Quad, são u e v) e
 // pegamos o pixel correspondente:
 //     coluna c = fx * largura

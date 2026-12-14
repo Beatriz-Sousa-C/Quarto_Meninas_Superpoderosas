@@ -1,4 +1,4 @@
-// AABB.cpp  (dono: Pessoa 1)
+// AABB.cpp  (dono: Thayna)
 //
 // AABB = "Axis-Aligned Bounding Box" = caixa envolvente alinhada aos eixos.
 // É a menor caixa com faces paralelas aos planos xy, yz e xz que contém o objeto.

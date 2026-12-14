@@ -1,4 +1,4 @@
-// Cone.cpp  (dono: Pessoa 1)
+// Cone.cpp  (dono: Thayná)
 //
 // Cone(Cb, dc, R, H): Cb = centro da base, dc = eixo unitário da base para o
 // vértice, R = raio da base, H = altura. Vértice: V = Cb + H dc.

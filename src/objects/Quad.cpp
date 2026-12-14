@@ -1,9 +1,9 @@
-// Quad.cpp  (dono: Pessoa 1) — usado no piso texturizado.
+// Quad.cpp  (dono: Thayná) — usado no piso texturizado.
 //
 // Paralelogramo finito: P = C + s eU + t eV, com 0 <= s <= 1 e 0 <= t <= 1.
 //   C = corner, eU = edgeU, eV = edgeV.
 // (s, t) viram as coordenadas de textura (u, v) do ponto atingido.
-// O transform() fica em src/math/ObjectTransforms.cpp (Pessoa 2).
+// O transform() fica em src/math/ObjectTransforms.cpp (Bia).
 #include "Quad.h"
 #include <cmath>
 

@@ -1,7 +1,7 @@
-// Sphere.cpp  (dono: Pessoa 1) — adaptada da esfera do professor.
+// Sphere.cpp  (dono: Thayná) 
 // Mudanças em relação ao esqueleto: name e material agora ficam na classe
 // base Object; ganhou bounds(). O transform() fica em
-// src/math/ObjectTransforms.cpp (Pessoa 2).
+// src/math/ObjectTransforms.cpp (Bia).
 #include "Sphere.h"
 #include <cmath>
 
@@ -45,7 +45,7 @@ bool Sphere::intersect(const Ray& ray, float tMin, float tMax, HitRecord& hit) c
     return true;
 }
 
-// Caixa envolvente: centro ± raio em cada eixo.
+// Caixa envolvente: centro += raio em cada eixo.
 AABB Sphere::bounds() const
 {
     Vector3 r(radius, radius, radius);

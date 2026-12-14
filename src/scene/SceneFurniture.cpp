@@ -1,11 +1,10 @@
-// SceneFurniture.cpp  (dono: Pessoa 1) — móveis principais (tabela 4.1 do plano).
+// SceneFurniture.cpp  (dono: Thayná) — móveis principais (tabela 4.1 do plano).
 //
 // Convenções: y = 0 é o piso; boxAt(nome, material, cantoMínimo, tamanho);
 // cilindros e cones por base Cb, eixo dc, altura H e raio R.
 // Superfícies que se tocam e ficam visíveis levam folga de 0.005 a 0.01
 // (ex.: tapete em y = 0.01) para não dar "briga" de superfícies coplanares.
-// Peças da Pessoa 2 (paredes, travesseiros, cadeiras, pés do criado-mudo,
-// luminária de teto) ficam em SceneRoom.cpp e SceneTransformed.cpp.
+// Peças da Bia (paredes, travesseiros, cadeiras, pés do criado-mudo, luminária de teto) ficam em SceneRoom.cpp e SceneTransformed.cpp.
 #include "SceneBuilder.h"
 #include "Layout.h"
 #include "Matrix4.h"
@@ -15,7 +14,6 @@
 #include "Cylinder.h"
 #include "Cone.h"
 
-// ------------------------- medidas (tabela 4.1) -------------------------
 static const Vector3 UP(0.f, 1.f, 0.f);                  // eixo vertical dos cilindros e cones
 
 // Cama (centro em x = Layout::BED_CENTER.x = 5)
@@ -45,7 +43,7 @@ static const float   TABLE_LEG_H  = 1.0f, TABLE_LEG_R  = 0.10f;   // pé
 static const float   TABLE_TOP_H  = 0.1f, TABLE_TOP_R  = 1.00f;   // tampo: y de 1.1 a 1.2
 static const float   RUG_Y = 0.01f, RUG_H = 0.02f, RUG_R = 1.6f;
 
-// ------------------------------- peças -------------------------------
+
 
 // Piso: Quad com corner (0,0,0), eU = (0,0,10), eV = (10,0,0).
 // N = eU x eV = (0,100,0): normal para cima. u anda em z e v anda em x.

@@ -1,6 +1,5 @@
-// Cylinder.cpp  (dono: Pessoa 1)
+// Cylinder.cpp  (dono: Thayná)
 //
-// Cilindro da aula 6: Cilindro(Cb, dc, R, H)
 //   Cb = centro da base, dc = direção do eixo (unitária), R = raio, H = altura.
 //   No código: Cb = baseCenter, dc = axis, R = radius, H = height.
 //   Centro do topo: Ct = Cb + H dc.

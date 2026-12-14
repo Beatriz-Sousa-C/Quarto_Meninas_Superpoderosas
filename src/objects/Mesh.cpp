@@ -1,6 +1,5 @@
-// Mesh.cpp  (dono: Pessoa 1)
-//
-// Malha de triângulos com a estrutura da aula (aula 08-11):
+// Mesh.cpp
+
 //   lista de vértices (x, y, z), lista de arestas (vértice inicial, vértice final)
 //   e lista de faces (aresta 1, aresta 2, aresta 3).
 // As arestas de cada face estão em sequência ANTI-HORÁRIA vista de fora, para que
@@ -10,8 +9,6 @@
 #include "Matrix4.h"
 #include <cmath>
 
-// Interseção raio / triângulo P1-P2-P3 (aulas 08 a 11 e o texto
-// "Validação de um ponto de interseção raio/triângulo", Prof. Creto).
 //   1) r1 = P2 - P1,  r2 = P3 - P1,  N = r1 x r2,  n = N/||N||,  ||N|| = 2 At
 //   2) Plano do triângulo: tI = -((P0 - P1)·n) / (dr·n),  PI = P0 + tI dr
 //   3) Coordenadas baricêntricas de PI, com v = PI - P1 (base dual de r1, r2):
@@ -76,7 +73,6 @@ AABB Mesh::bounds() const
     return box;
 }
 
-// Algoritmo do texto "Validação de um ponto de interseção raio/triângulo" (item 1.1).
 // As arestas da face estão em sequência anti-horária: e1, depois e2, depois e3.
 //   V1 = vértice comum às arestas 1 e 2;
 //   V2 = a outra ponta da aresta 2;   V3 = a outra ponta da aresta 1.
@@ -167,13 +163,7 @@ void Mesh::flipFaces()
 
 // Cubo unitário [0,1]^3: 8 vértices, 18 arestas (12 do cubo + 6 diagonais)
 // e 12 triângulos (2 por face do cubo).
-//
-//        v7-------v6          y
-//       /|        /|          |
-//      v3-------v2 |          +--- x
-//      | v4-----|-v5         /
-//      |/       |/          z
-//      v0-------v1
+
 std::shared_ptr<Mesh> Mesh::unitBox(const std::string& name, const Material& m)
 {
     std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
