@@ -48,9 +48,16 @@ x_lc = xmin + Δx/2 + c·Δx,  y_lc = ymax − Δy/2 − l·Δy,  z_lc = −d
 
 Depois: origem com applyToPoint de M_c->w, direção com applyToVector (vetor: a translação não age).
 - **Ortográfica**: raios paralelos e perpendiculares à janela; a janela está em unidades do MUNDO (±2.9).
+- **Cuidado da ortográfica e da oblíqua**: cada raio NASCE no seu ponto da janela, então a janela inteira
+  tem de estar DENTRO do quarto. Por isso o olho fica em y = 2.9 e a meia-altura é 2.9: a janela vai de
+  y = 0 (piso) a y = 5.8 (teto). Se passasse disso, os raios de baixo nasceriam sob o piso (céu na imagem)
+  e os de cima acima do teto (face de fora do teto na imagem).
 - **Oblíqua**: raios paralelos, mas inclinados. O ângulo com a normal da janela é arctg(L):
   L = 1 dá 45° (**cavaleira**), L = 0.5 dá arctg(1/2) (**cabinet**). φ é a direção em que a
   profundidade aparece na imagem.
+- **Preset da oblíqua** (cabinet, φ = 45°, L = 0.5): olho E = (5, 2.9, 8.3), janela com centro (0.8, 0) e
+  meia-largura 2.9. O olho vem para mais perto (z = 8.3) porque o deslocamento L·profundidade·(cos φ, sen φ)
+  diminui com a profundidade; assim cabem o coração, a cama, a mesa, uma cadeira e o tapete.
 
 **Testes.** Imagem 1x1, perspectiva: dr = (0,0,−1). Ortográfica: todos os raios com dr = −kc e origens diferentes.
 **Perguntas.** (1) Por que somar Δx/2? (2) Qual a diferença de origem entre perspectiva e ortográfica?
