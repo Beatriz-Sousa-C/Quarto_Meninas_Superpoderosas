@@ -1,4 +1,4 @@
-// Renderer.cpp  (dono: Pessoa 3)
+// Renderer.cpp  (Lara)
 // Laço do ray casting: para cada pixel, um raio; o objeto mais próximo atingido
 // é sombreado pelo Phong (Pessoa 2); se nada for atingido, cor de fundo (céu).
 #include "Renderer.h"

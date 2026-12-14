@@ -1,4 +1,4 @@
-// Camera.cpp  (dono: Pessoa 3)
+// Camera.cpp  (Lara)
 //
 // Câmera da aula 12 ("Sistemas de Coordenadas") e janela da aula 02.
 //   E = eye (olho), At = ponto para onde olha, Up = view-up POINT.

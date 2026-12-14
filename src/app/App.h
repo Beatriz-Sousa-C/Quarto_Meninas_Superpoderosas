@@ -1,4 +1,4 @@
-// App.h  (dono: Pessoa 3) — substitui o Display::show do professor.
+// App.h  (Lara) — substitui o Display::show do professor
 // Janela GLFW de 850x500: imagem do ray casting (500x500) à esquerda e
 // painel do Dear ImGui (350 de largura) à direita.
 // A classe é implementada em três arquivos:

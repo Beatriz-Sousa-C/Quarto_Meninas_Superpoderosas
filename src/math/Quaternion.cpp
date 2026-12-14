@@ -1,4 +1,4 @@
-// Quaternion.cpp  (dono: Pessoa 2)
+// Quaternion.cpp  (Beatriz)
 //
 // Texto do professor "Rotações Usando Quatérnios":
 //   q = (v, w) = vx i + vy j + vz k + w        (eq. 1)

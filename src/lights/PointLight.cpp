@@ -1,4 +1,4 @@
-// PointLight.cpp  (dono: Pessoa 2)
+// PointLight.cpp  (Beatriz)
 // Fonte pontual (capítulo 6, 6.2.3): emite igualmente em todas as direções,
 // tem posição P_F e intensidade I_F. Gera sombras duras.
 // (O capítulo cita a atenuação opcional 1/(a + b d + c d^2); o plano não usa.)

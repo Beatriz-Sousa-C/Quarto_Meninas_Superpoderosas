@@ -1,4 +1,4 @@
-// test_camera.cpp  (dono: Pessoa 3)
+// test_camera.cpp  (Lara)
 // Testes de aceitação da câmera, das projeções, do zoom, do pick e do render.
 // Cada teste imprime PASSOU ou FALHOU.
 #include <cmath>

@@ -1,4 +1,4 @@
-// ===== header/OctantCheck.h  (dono: Pessoa 2)
+// ===== header/OctantCheck.h  (Beatriz)
 #pragma once
 #include "Scene.h"
 

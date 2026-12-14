@@ -1,4 +1,4 @@
-// App.cpp  (dono: Pessoa 3) — laço principal, pick, teclado e salvar PNG.
+// App.cpp  (Lara) — laço principal, pick, teclado e salvar PNG.
 #define GL_SILENCE_DEPRECATION
 #include "App.h"
 #include <GLFW/glfw3.h>
@@ -118,8 +118,8 @@ void App::handleKey(int key, int mods)
     else if (key == GLFW_KEY_R) wantFinal = true;
 }
 
-// Anda com a câmera como num jogo: W para frente, S para trás, A para a
-// esquerda, D para a direita. "Frente" é a direção da visada, -kc; "direita" é ic.
+// Anda com a câmera como num jogo, usando A, W, S e D
+// "Frente" é a direção da visada, -kc; "direita" é ic.
 // É uma TRANSLAÇÃO da câmera: E, At e Up (que também é um ponto) andam o
 // mesmo vetor, então a direção da visada e a orientação não mudam.
 void App::moveCamera(int key)

@@ -1,4 +1,4 @@
-// Matrix4.cpp  (dono: Pessoa 2)
+// Matrix4.cpp  (Beatriz)
 //
 // Matriz 4x4 em coordenadas homogêneas (capítulo 4, seções 4.7 e 4.8).
 // m[linha][coluna]; o ponto é um vetor COLUNA e p' = M p.

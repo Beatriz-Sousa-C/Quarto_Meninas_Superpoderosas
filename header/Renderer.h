@@ -1,4 +1,4 @@
-// ===== header/Renderer.h  (dono: Pessoa 3)
+// ===== header/Renderer.h  (Lara)
 #pragma once
 #include "Scene.h"
 #include "Framebuffer.h"

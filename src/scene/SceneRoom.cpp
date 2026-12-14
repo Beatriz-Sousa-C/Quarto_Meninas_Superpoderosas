@@ -1,4 +1,4 @@
-// SceneRoom.cpp  (dono: Pessoa 2) — casca do quarto (tabela 4.1 do plano).
+// SceneRoom.cpp  (Beatriz) — casca do quarto (tabela 4.1 do plano).
 // Paredes com 0.2 de espessura PARA DENTRO do quarto (x, y, z de 0 a 10/6/10),
 // para nada ficar negativo. Todas são caixas: boxAt = cubo unitário escalado e
 // transladado (demonstra a escala e a translação).

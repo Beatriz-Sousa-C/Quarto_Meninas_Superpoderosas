@@ -1,4 +1,4 @@
-// AppPanels.cpp  (dono: Pessoa 3) — painéis do Dear ImGui.
+// AppPanels.cpp  (Lara) — painéis do Dear ImGui.
 // Cada controle que muda a cena marca dirty = true (renderiza a prévia de novo).
 #include "App.h"
 #include <memory>

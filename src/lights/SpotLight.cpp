@@ -1,4 +1,4 @@
-// SpotLight.cpp  (dono: Pessoa 2)
+// SpotLight.cpp  (Beatriz)
 // Spot não uniforme (capítulo 6, 6.2.4): a intensidade se concentra na direção
 // s do spot e decai com o ângulo φ entre s e o raio que sai da luz:
 //   I = I_F (cos φ)^e = I_F (l·s)^e      (l aqui é o vetor da LUZ para o ponto)

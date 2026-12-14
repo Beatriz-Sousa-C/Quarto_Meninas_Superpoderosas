@@ -1,6 +1,5 @@
-// AssetsDir.h  (dono: Pessoa 3) — onde está a pasta assets/ (imagem do piso).
-// Usado pelo main.cpp e pelos testes.
-//
+// AssetsDir.h  (Lara) — achar a textura do piso!
+// Usado pelo main.cpp e pelos testes
 // Problema que resolve: no Windows, um caminho completo com acentos
 // (ex.: "...\Computação Gráfica\...\assets") pode não abrir com fopen, e o piso
 // fica sem textura. Por isso tentamos primeiro caminhos RELATIVOS, sem acentos:

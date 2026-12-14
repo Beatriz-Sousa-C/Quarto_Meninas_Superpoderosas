@@ -1,4 +1,4 @@
-// test_transforms.cpp  (dono: Pessoa 2)
+// test_transforms.cpp  (Beatriz)
 // Testes de aceitação das transformações, das luzes e do 1º octante.
 // Cada teste imprime PASSOU ou FALHOU.
 #include <cmath>

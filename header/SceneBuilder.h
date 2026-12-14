@@ -1,4 +1,4 @@
-// ===== header/SceneBuilder.h  (dono: Pessoa 3 — integração)
+// ===== header/SceneBuilder.h  (Lara— integração)
 #pragma once
 #include <string>
 #include "Scene.h"

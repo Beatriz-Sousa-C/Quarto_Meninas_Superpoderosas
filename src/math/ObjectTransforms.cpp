@@ -1,4 +1,4 @@
-// ObjectTransforms.cpp  (dono: Pessoa 2)
+// ObjectTransforms.cpp  (Beatriz)
 //
 // Todas as implementações de transform() ficam aqui, num lugar só.
 // Estratégia da equipe: transformar o OBJETO (os dados dele), não o raio.

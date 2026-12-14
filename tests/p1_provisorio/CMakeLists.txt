@@ -1,5 +1,5 @@
 # BUILD PROVISÓRIO DA PESSOA 1 — só para rodar test_geometry enquanto o
-# CMakeLists.txt principal (Pessoa 3) não existe. Fica dentro de tests/ de
+# CMakeLists.txt principal (Lara) não existe. Fica dentro de tests/ de
 # propósito, para não conflitar com o da raiz. Pode ser apagado depois.
 #
 #   cmake -S tests/p1_provisorio -B build-p1 -DCMAKE_BUILD_TYPE=Release

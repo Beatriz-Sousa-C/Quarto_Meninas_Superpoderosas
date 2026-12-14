@@ -1,4 +1,4 @@
-// ===== header/PhongShader.h  (dono: Pessoa 2)
+// ===== header/PhongShader.h  (Beatriz)
 #pragma once
 #include "Scene.h"
 

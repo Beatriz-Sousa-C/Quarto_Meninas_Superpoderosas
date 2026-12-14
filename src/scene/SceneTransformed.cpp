@@ -1,4 +1,4 @@
-// SceneTransformed.cpp  (dono: Pessoa 2) — peças que mostram as transformações.
+// SceneTransformed.cpp  (Beatriz) — peças que mostram as transformações.
 //   travesseiro azul  -> rotação em eixo arbitrário (quatérnio)
 //   cadeira 2         -> espelho em plano arbitrário
 //   pés do criado-mudo -> cisalhamento

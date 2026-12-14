@@ -1,4 +1,4 @@
-// CameraPresets.h  (dono: Pessoa 3) — câmeras prontas (tabela 4.4 do plano).
+// CameraPresets.h  (Lara) — câmeras prontas (tabela 4.4 do plano).
 #pragma once
 #include "Camera.h"
 

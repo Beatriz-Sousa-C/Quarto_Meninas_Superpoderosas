@@ -1,4 +1,4 @@
-# CMakeLists.txt  (dono: Pessoa 3)
+# CMakeLists.txt  (Lara)
 # Alvos: quarto (app), test_geometry, test_transforms, test_camera.
 # GLFW e Dear ImGui são baixados pelo FetchContent (precisa de internet na 1ª vez).
 cmake_minimum_required(VERSION 3.16)

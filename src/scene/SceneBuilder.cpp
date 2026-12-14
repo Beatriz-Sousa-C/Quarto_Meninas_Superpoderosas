@@ -1,4 +1,4 @@
-// SceneBuilder.cpp  (dono: Pessoa 3 — integração)
+// SceneBuilder.cpp  (Lara — integração)
 // Monta o quarto chamando a parte de cada pessoa, nesta ordem.
 #include "SceneBuilder.h"
 #include "OctantCheck.h"

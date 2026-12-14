@@ -1,4 +1,4 @@
-// ===== header/Quaternion.h  (dono: Pessoa 2)
+// ===== header/Quaternion.h  (Beatriz)
 // CONTRATO ALTERADO em 08/12/2026 (versão 3): o quatérnio segue a notação do texto
 // "Rotações Usando Quatérnios" do professor: q = (v, w), parte vetorial v e parte
 // escalar w. Antes era Quaternion(w, x, y, z). Ver docs/memoria_pessoa2.md.

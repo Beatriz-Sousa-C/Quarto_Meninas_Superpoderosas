@@ -1,4 +1,4 @@
-// ===== header/PointLight.h  (dono: Pessoa 2)
+// ===== header/PointLight.h  (Beatriz)
 #pragma once
 #include "Light.h"
 

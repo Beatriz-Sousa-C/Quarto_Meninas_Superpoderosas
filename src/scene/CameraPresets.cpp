@@ -1,4 +1,4 @@
-// CameraPresets.cpp  (dono: Pessoa 3) — câmeras prontas (tabela 4.4 do plano).
+// CameraPresets.cpp  (Lara) — câmeras prontas (tabela 4.4 do plano).
 //
 // Por que cada uma dá 1, 2 ou 3 pontos de fuga (capítulo 5, 5.1.5):
 // arestas PARALELAS ao plano da janela continuam paralelas na imagem; as que

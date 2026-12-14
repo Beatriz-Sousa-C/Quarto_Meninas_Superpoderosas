@@ -1,4 +1,4 @@
-// Light.cpp  (dono: Pessoa 2)
+// Light.cpp  (Beatriz)
 // Classe base das fontes de luz (capítulo 6, seção 6.2). Cada tipo de luz
 // responde três perguntas para um ponto P da cena:
 //   directionToLight(P): l, vetor unitário de P para a luz;

@@ -1,4 +1,4 @@
-// PhongShader.cpp  (dono: Pessoa 2)
+// PhongShader.cpp  (Beatriz)
 //
 // Modelo de Phong (aula 3 e capítulo 6, seção 6.3), com "@" = produto
 // componente a componente (R com R, G com G, B com B):

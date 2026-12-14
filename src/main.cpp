@@ -1,4 +1,4 @@
-// main.cpp  (dono: Pessoa 3)
+// main.cpp  (Lara)
 // Abre o App: monta o quarto (SceneBuilder) e mostra a janela com a imagem e o painel.
 //   ./quarto                 usa a pasta assets/ do projeto
 //   ./quarto <pasta_assets>  usa outra pasta de imagens

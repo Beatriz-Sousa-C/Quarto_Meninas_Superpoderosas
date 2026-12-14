@@ -1,4 +1,4 @@
-// OctantCheck.cpp  (dono: Pessoa 2)
+// OctantCheck.cpp  (Beatriz)
 // Requisito 1.2 do barema: todos os objetos no 1º octante (x, y, z >= 0).
 // bounds().min é o menor x, o menor y e o menor z do objeto. Se os três forem
 // >= 0, TODOS os pontos do objeto têm coordenadas >= 0.

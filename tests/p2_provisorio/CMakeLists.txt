@@ -1,5 +1,5 @@
-# BUILD PROVISÓRIO DA PESSOA 2 — roda test_transforms (e test_geometry) enquanto
-# o CMakeLists.txt principal (Pessoa 3) não existe. Pode ser apagado depois.
+# BUILD PROVISÓRIO DA BEATRIZ— roda test_transforms (e test_geometry) enquanto
+# o CMakeLists.txt principal (Lara) não existe. Pode ser apagado depois.
 #
 #   cmake -S tests/p2_provisorio -B build-p2 -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build-p2

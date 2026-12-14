@@ -1,4 +1,4 @@
-// Display.cpp  (dono: Pessoa 3) — o Display::show do professor virou App::drawImage.
+// Display.cpp  (Lara) — o Display::show do professor virou App::drawImage.
 // O OpenGL aqui só MOSTRA os pixels calculados pelo ray casting (glDrawPixels);
 // não usamos iluminação, profundidade, shaders nem texturas do OpenGL.
 #define GL_SILENCE_DEPRECATION

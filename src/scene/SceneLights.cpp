@@ -1,4 +1,4 @@
-// SceneLights.cpp  (dono: Pessoa 2) — as quatro luzes (tabela 4.3 do plano).
+// SceneLights.cpp  (Beatriz) — as quatro luzes (tabela 4.3 do plano).
 // Calibração (decisão da equipe, 08/12/2026): ambiente e luz_teto mais fortes que a
 // tabela, para o quarto ficar claro e rosado como na imagem de referência.
 // Valores da tabela: ambiente (0.25, 0.22, 0.24) e luz_teto (0.45, 0.42, 0.40).

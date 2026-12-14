@@ -1,4 +1,4 @@
-// DirectionalLight.cpp  (dono: Pessoa 2)
+// DirectionalLight.cpp  (Beatriz)
 // Fonte distante (capítulo 6, 6.2.5), como o sol: só importam a direção e a
 // intensidade. Todos os raios chegam paralelos.
 // "direction" é o sentido em que a luz VIAJA (do sol para a cena).

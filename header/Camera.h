@@ -1,6 +1,6 @@
-// ===== header/Camera.h  (dono: Pessoa 3)
-// CONTRATO v5 (08/12/2026): a base da câmera usa a notação da aula 12 do professor
-// (ic, jc, kc no lugar de u, v, w) e ganhou as matrizes M_c->w e M_w->c da aula.
+// header/Camera.h  (Lara)
+// a base da câmera usa a notação da aula 12 do professor
+// (ic, jc, kc no lugar de u, v, w) e ganhou as matrizes M_c->w e M_w->c da aula
 #pragma once
 #include "Ray.h"
 #include "Matrix4.h"
@@ -15,7 +15,7 @@ public:
     Projection projection       = Projection::Perspective;
     float   obliqueAngleDegrees = 45.f;         // ângulo φ da projeção oblíqua
     float   obliqueFactor       = 0.5f;         // L: 1.0 = cavaleira, 0.5 = cabinet
-    Vector3 ic, jc, kc;                         // base da câmera (aula 12), calculada em updateBasis
+    Vector3 ic, jc, kc;                         // base da câmera, calculada em updateBasis
 
     Camera();
     void    updateBasis();                      // chamar sempre que eye/at/up mudarem
