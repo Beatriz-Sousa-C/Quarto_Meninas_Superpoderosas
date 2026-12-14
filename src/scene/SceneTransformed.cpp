@@ -111,6 +111,10 @@ void SceneBuilder::addTransformedPieces(Scene& scene, const Palette& p)
     addChair2(scene, chair1);
     addNightstandLegs(scene, p);
     // Luminária de teto: esfera encostada no teto (centro 5.45 + raio 0.35 = 5.8).
-    scene.objects.push_back(std::make_shared<Sphere>("luminaria_teto", Layout::CEILING_LAMP,
-                                                     CEILING_LAMP_RADIUS, p.lampShade));
+    // Ela NÃO faz sombra (castsShadow = false): a luz pontual fica logo abaixo dela e,
+    // bloqueando os raios de sombra que sobem, a esfera pintava uma mancha escura no teto.
+    std::shared_ptr<Sphere> lamp = std::make_shared<Sphere>("luminaria_teto", Layout::CEILING_LAMP,
+                                                            CEILING_LAMP_RADIUS, p.lampShade);
+    lamp->castsShadow = false;
+    scene.objects.push_back(lamp);
 }

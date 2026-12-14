@@ -1,4 +1,4 @@
-// CONTRATO DA EQUIPE — versão 5 (08/12/2026)
+// CONTRATO DA EQUIPE — versão 6 (14/12/2026)
 // Mudanças em relação à versão 1 (fidelidade ao material do professor; levar à equipe):
 //   1) Mesh: estrutura da aula (listas de vértices, ARESTAS e faces; face = 3 arestas).
 //      Face passou de {a, b, c, normal} para {e1, e2, e3, normal}; novos membros:
@@ -10,6 +10,8 @@
 //      Mesh::recomputeBounds(). O Mesh::transform leva as normais com (M^-1)^T.
 //   5) (v5) Camera na notação da aula 12: base ic, jc, kc (antes u, v, w) e as matrizes
 //      cameraToWorld() (M_c->w) e worldToCamera() (M_w->c).
+//   6) (v6) Object::castsShadow (padrão true). false = não bloqueia raios de sombra;
+//      só a esfera da luminária de teto usa (a luz pontual fica logo abaixo dela).
 // Os arquivos de header/ no repositório já estão nesta versão.
 
 // ===== header/AABB.h  (dono: Pessoa 1)
@@ -148,6 +150,7 @@ class Object {
 public:
     std::string name;                           // ex.: "cadeira_espelhada_assento" (usado no pick)
     Material    material;
+    bool        castsShadow = true;             // (v6) false: não bloqueia raios de sombra
     virtual ~Object() = default;
     // Preenche hit e devolve true se houver interseção com tMin < t < tMax.
     virtual bool intersect(const Ray& ray, float tMin, float tMax, HitRecord& hit) const = 0;

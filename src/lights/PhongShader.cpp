@@ -30,12 +30,14 @@ Color PhongShader::diffuseAt(const HitRecord& hit) const
 // sem isso, o raio acertaria a própria superfície por erro de arredondamento
 // e apareceriam pontinhos pretos ("acne" de sombra).
 // tMax = distância até a luz - eps (infinito na direcional).
+// Objetos com castsShadow = false (só a luminária de teto) não bloqueiam a luz.
 bool PhongShader::isInShadow(const Scene& scene, const Vector3& P, const Vector3& N,
                              const Light& light) const
 {
     Ray   shadowRay(P + N * eps, light.directionToLight(P));
     float tMax = light.distanceToLight(P) - eps;
     for (const std::shared_ptr<Object>& object : scene.objects) {
+        if (!object->castsShadow) continue;
         HitRecord blocker;
         if (object->intersect(shadowRay, eps, tMax, blocker)) return true;
     }
