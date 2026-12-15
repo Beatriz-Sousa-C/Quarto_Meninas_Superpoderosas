@@ -49,7 +49,7 @@ Os builds provisórios `tests/p1_provisorio` e `tests/p2_provisorio` não são m
    como na aula 02 (x_lc, y_lc, z_lc = −d), e o raio é levado ao mundo por M_c->w.
    O professor transforma a CENA para coordenadas de câmera; nós levamos o RAIO para o mundo
    com a mesma matriz (é a inversa da conta dele e dá o mesmo resultado), para não ter de
-   transformar os 57 objetos a cada imagem e para o pick devolver pontos no mundo.
+   transformar os 59 objetos a cada imagem e para o pick devolver pontos no mundo.
 2. **Oblíqua com sinal invertido em relação ao plano**: dr = normalize(−L cosφ, −L senφ, −1) em
    coordenadas de câmera. Com o sinal do plano, a profundidade descia para a esquerda e a imagem
    mostrava quase só o teto. Assim, φ é o ângulo em que a profundidade aparece na imagem (subindo

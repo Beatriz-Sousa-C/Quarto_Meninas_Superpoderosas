@@ -15,7 +15,7 @@ Quem fala: **P1** = Geometria e Aparência, **P2** = Transformações e Ilumina�
 | 1 | 6. Imagem ray casting 500x500 | App abre na câmera padrão; mostrar o tempo no console ("Renderizado 500x500 em ... s"). Botão **Salvar PNG** e mostrar o arquivo em `output/` | P3 |
 | 2 | 1.1 Coerência temática | Falar da cena: quarto da entrada, cama tripla com as 3 cores, cabeceira com coração, criado-mudo com abajur, mesa com 2 cadeiras, janela com sol | P1 |
 | 3 | 7. Criatividade e beleza | Paleta pastel (14 materiais), coração, barra da colcha, mancha de sol no piso | P1 |
-| 4 | 1.2 1º octante | Console ao abrir: "1o octante: OK (57 objetos)". Explicar bounds().min >= 0 | P2 |
+| 4 | 1.2 1º octante | Console ao abrir: "1o octante: OK (59 objetos)". Explicar bounds().min >= 0 | P2 |
 | 5 | 1.3.1 Esfera, cilindro, cone, malha | **Clicar** no puxador (esfera), no tapete e na mesa (cilindros), na cúpula do abajur (cone), na cama (malha). O painel mostra nome, material, ponto e t | P1 |
 | 6 | 5.1 Pick | Mesmo passo: explicar que o clique usa o MESMO raio da renderização | P3 |
 | 7 | 1.3.2 Quatro materiais | Painel do objeto: o campo **Material** muda a cada clique (colcha_verde_docinho, puxador_dourado...) | P1 |

@@ -15,7 +15,7 @@ Se abrir uma conversa nova com a IA, mande este arquivo junto (e o `memoria_pess
   então a base da Pessoa 1 vale para todas).
 - Todas as 14 etapas da Pessoa 2 feitas. `test_transforms`: **28/28 PASSOU** (11 de aceitação + 17 extras).
   `test_geometry` continua 17/17.
-- O quarto inteiro (Pessoas 1 e 2) tem 57 objetos e passa no `checkFirstOctant`.
+- O quarto inteiro (Pessoas 1 e 2) tem 59 objetos e passa no `checkFirstOctant`.
 
 | Etapa | Arquivo | Situação |
 |---|---|---|

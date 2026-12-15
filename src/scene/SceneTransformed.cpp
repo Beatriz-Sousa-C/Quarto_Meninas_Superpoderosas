@@ -20,6 +20,11 @@ static const float   TILT_DEGREES = -25.f;                    // negativo: a fre
 static const Vector3 SEAT_MIN(1.2f, 0.6f, 5.8f),  SEAT_SIZE(0.8f, 0.08f, 0.8f);
 static const Vector3 BACK_MIN(1.2f, 0.68f, 5.8f), BACK_SIZE(0.08f, 0.8f, 0.8f);
 static const float   CHAIR_LEG = 0.07f;                      // pés 0.07 x 0.6 x 0.07
+// Braço SÓ do lado direito de quem senta (a pessoa olha para +x, para a mesa;
+// a direita dela é +z, o lado virado para a porta). Como a cadeira fica assimétrica,
+// a cadeira 2 mostra o braço do lado ESQUERDO de quem senta nela: isso só acontece
+// com espelho (det = -1); nenhuma rotação troca direita por esquerda.
+static const Vector3 ARM_MIN(1.28f, 0.68f, 6.52f), ARM_SIZE(0.60f, 0.28f, 0.08f);
 static const Vector3 MIRROR_POINT(2.8f, 0.f, 6.2f), MIRROR_NORMAL(1.f, 0.f, 1.f);
 
 // Pés do criado-mudo: 0.07 x 0.5 x 0.07, nos cantos do corpo (x 7.2–8.4, z 0.3–1.3).
@@ -48,8 +53,8 @@ static void addPillows(Scene& scene, const Palette& p)
     }
 }
 
-// Cadeira 1: assento, encosto e 4 pés sob os cantos do assento.
-// Devolve as 6 peças para a cadeira 2 copiar.
+// Cadeira 1: assento, encosto, braço direito e 4 pés sob os cantos do assento.
+// Devolve as 7 peças para a cadeira 2 copiar.
 static std::vector<std::shared_ptr<Mesh>> addChair1(Scene& scene, const Palette& p)
 {
     float x0 = SEAT_MIN.x, x1 = SEAT_MIN.x + SEAT_SIZE.x - CHAIR_LEG;
@@ -58,6 +63,7 @@ static std::vector<std::shared_ptr<Mesh>> addChair1(Scene& scene, const Palette&
     std::vector<std::shared_ptr<Mesh>> pieces = {
         Mesh::boxAt("cadeira1_assento", p.furniture, SEAT_MIN, SEAT_SIZE),
         Mesh::boxAt("cadeira1_encosto", p.furniture, BACK_MIN, BACK_SIZE),
+        Mesh::boxAt("cadeira1_braco", p.furniture, ARM_MIN, ARM_SIZE),
         Mesh::boxAt("cadeira1_pe1", p.furniture, Vector3(x0, 0, z0), legSize),
         Mesh::boxAt("cadeira1_pe2", p.furniture, Vector3(x1, 0, z0), legSize),
         Mesh::boxAt("cadeira1_pe3", p.furniture, Vector3(x0, 0, z1), legSize),
@@ -69,6 +75,8 @@ static std::vector<std::shared_ptr<Mesh>> addChair1(Scene& scene, const Palette&
 
 // Cadeira 2: CÓPIA de cada peça da cadeira 1, espelhada no plano que passa pela
 // mesa (2.8, 0, 6.2) com normal (1, 0, 1). O centro (1.6, ·, 6.2) vai para (2.8, ·, 7.4).
+// O braço (direita da cadeira 1, lado +z) vai para x = 2.40 a 2.48: o lado ESQUERDO de
+// quem senta na cadeira 2 (que olha para -z, para a mesa).
 // O espelho tem det = -1: o Mesh::transform chama flipFaces e as normais continuam para fora.
 static void addChair2(Scene& scene, const std::vector<std::shared_ptr<Mesh>>& chair1)
 {

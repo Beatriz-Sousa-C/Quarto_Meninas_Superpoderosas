@@ -26,7 +26,7 @@ Notação da aula 12: E (eye), At, Up (ponto), base da câmera ic, jc, kc. Respo
 - **M_w->c** = linhas [ic; jc; kc] e última coluna −(ic·E), −(jc·E), −(kc·E): é a inversa. Como a
   base é ortonormal, a inversa da parte 3x3 é a transposta.
 - O professor leva a cena para a câmera (M_w->c). Nós levamos o raio da câmera para o mundo (M_c->w):
-  é a mesma relação, só que sem transformar os 57 objetos a cada imagem.
+  é a mesma relação, só que sem transformar os 59 objetos a cada imagem.
 
 **Teste.** M_w->c · M_c->w = identidade; M_w->c leva E para (0,0,0).
 **Perguntas.** (1) Por que a inversa de M_c->w é tão fácil? (2) Para onde M_c->w leva a origem da câmera?
