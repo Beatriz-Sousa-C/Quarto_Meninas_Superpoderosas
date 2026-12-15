@@ -235,8 +235,11 @@ void App::drawShapeTransforms()
                         "Cisalhamento");
     ImGui::InputFloat3("ponto do plano", mirrorPoint, "%.2f");   // começa no centro do objeto
     ImGui::InputFloat3("normal do plano", mirrorNormal, "%.2f");
-    if (ImGui::Button("Espelhar"))
-        applyToSelected(Matrix4::mirror(Vector3(mirrorPoint[0], mirrorPoint[1], mirrorPoint[2]),
-                                        Vector3(mirrorNormal[0], mirrorNormal[1], mirrorNormal[2])),
-                        "Espelho");
+    Matrix4 mirrorMatrix = Matrix4::mirror(Vector3(mirrorPoint[0], mirrorPoint[1], mirrorPoint[2]),
+                                           Vector3(mirrorNormal[0], mirrorNormal[1], mirrorNormal[2]));
+    if (ImGui::Button("Espelhar"))                    // espelha o próprio objeto
+        applyToSelected(mirrorMatrix, "Espelho");
+    ImGui::SameLine();
+    if (ImGui::Button("Espelhar copia"))              // cria uma cópia espelhada; o original fica
+        mirrorCopyOfSelected(mirrorMatrix);
 }

@@ -14,6 +14,9 @@
 #include "CameraPresets.h"
 #include "Mesh.h"
 #include "Quad.h"
+#include "Sphere.h"
+#include "Cylinder.h"
+#include "Cone.h"
 
 App::App(const std::string& assetsDir)
     : assetsDir(assetsDir), scene(SceneBuilder::buildBedroom(assetsDir))
@@ -213,8 +216,50 @@ void App::applyToSelected(const Matrix4& M, const std::string& action)
     }
 }
 
+// Cópia independente de um objeto, do tipo certo (malha, esfera, cilindro, cone ou quad).
+// É o mesmo "make_shared<Mesh>(*peça)" que o addChair2 usa para copiar a cadeira 1.
+static std::shared_ptr<Object> copyOf(const Object& object)
+{
+    if (const Mesh* m = dynamic_cast<const Mesh*>(&object))         return std::make_shared<Mesh>(*m);
+    if (const Sphere* s = dynamic_cast<const Sphere*>(&object))     return std::make_shared<Sphere>(*s);
+    if (const Cylinder* c = dynamic_cast<const Cylinder*>(&object)) return std::make_shared<Cylinder>(*c);
+    if (const Cone* c = dynamic_cast<const Cone*>(&object))         return std::make_shared<Cone>(*c);
+    if (const Quad* q = dynamic_cast<const Quad*>(&object))         return std::make_shared<Quad>(*q);
+    return nullptr;
+}
+
+// Espelho que NÃO apaga o original: copia o objeto clicado, aplica o espelho
+// só na CÓPIA e acrescenta a cópia à cena. O original continua onde estava.
+// (O botão "Espelhar" transforma o próprio objeto; este cria um objeto novo.)
+// O espelho é uma semelhança (det = -1), então esfera, cilindro e cone também aceitam.
+void App::mirrorCopyOfSelected(const Matrix4& M)
+{
+    if (selected < 0) return;
+    const Object& original = *scene.objects[selected];
+    std::shared_ptr<Object> copy = copyOf(original);
+    if (!copy) return;
+    copy->name = original.name + "_espelho";
+    copy->transform(M);
+    scene.objects.push_back(copy);       // 'selected' continua apontando para o original
+    dirty = true;
+    Vector3 minimum = copy->bounds().min;
+    const float tolerance = -1e-5f;
+    char text[220];
+    if (minimum.x < tolerance || minimum.y < tolerance || minimum.z < tolerance) {
+        std::snprintf(text, sizeof(text), "Copia espelhada %s criada, mas SAIU do 1o octante: "
+                      "min = (%.2f, %.2f, %.2f). Use \"Restaurar cena\".",
+                      copy->name.c_str(), minimum.x, minimum.y, minimum.z);
+        statusIsWarning = true;
+    } else {
+        std::snprintf(text, sizeof(text), "Copia espelhada %s criada; o original continua no lugar.",
+                      copy->name.c_str());
+        statusIsWarning = false;
+    }
+    statusMessage = text;
+}
+
 // Desfaz as transformações do painel: monta a cena de novo, mas mantém a
-// câmera e as luzes como estão.
+// câmera e as luzes como estão. (Apaga também as cópias espelhadas.)
 void App::restoreScene()
 {
     Camera camera = scene.camera;

@@ -66,6 +66,7 @@ private:
     void applyPreset(int presetNumber);
     void zoomWindow(float factor);
     void applyToSelected(const Matrix4& M, const std::string& action);
+    void mirrorCopyOfSelected(const Matrix4& M);   // espelho numa CÓPIA (o original fica)
     Vector3 selectedCenter() const;
     void restoreScene();
     void savePng();

@@ -70,6 +70,9 @@ Os builds provisórios `tests/p1_provisorio` e `tests/p2_provisorio` não são m
    as direções são normalizadas ao digitar. Painel do objeto ganhou Cor (kd = ka), Brilho ks e Expoente m:
    muda só o objeto clicado (cada objeto tem a própria cópia do material); com textura (piso) não tem efeito.
    As cores do painel aparecem de 0 a 1 (ImGuiColorEditFlags_Float), iguais ao código.
+   (15/12) Botão "Espelhar copia" (App::mirrorCopyOfSelected): copia o objeto clicado, espelha só a
+   cópia (nome + "_espelho") e a acrescenta à cena; o original fica. Pedido do professor: espelho que não
+   apaga o anterior, como a cadeira 2 em relação à cadeira 1. "Restaurar cena" apaga as cópias.
 5. **Pick**: posição do cursor em coordenadas da JANELA; a imagem ocupa 500x500 dela, então o pixel é
    (x, y) numa imagem 500x500, o mesmo raio da renderização final. O painel do objeto abre sozinho.
 6. **App em 3 arquivos da mesma classe**: App.cpp (laço, pick, teclado, salvar), Display.cpp
