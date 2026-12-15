@@ -114,14 +114,17 @@ void App::handleClick(double x, double y)
 }
 
 // Teclado (plano B da interface): 1, 2, 3 presets; P, O, Q projeções;
-// + e - zoom; W, A, S, D andam com a câmera; R renderiza 500x500;
+// + e - zoom; W, A, S, D, E, C andam com a câmera; setas cima/baixo inclinam; R renderiza 500x500;
 // Ctrl+S (Cmd+S no Mac) salva PNG.
 void App::handleKey(int key, int mods)
 {
     Camera& camera = scene.camera;
     bool saveShortcut = (mods & (GLFW_MOD_CONTROL | GLFW_MOD_SUPER)) != 0;
     if (key == GLFW_KEY_S && saveShortcut) savePng();
-    else if (key == GLFW_KEY_W || key == GLFW_KEY_A || key == GLFW_KEY_S || key == GLFW_KEY_D) moveCamera(key);
+    else if (key == GLFW_KEY_W || key == GLFW_KEY_A || key == GLFW_KEY_S || key == GLFW_KEY_D
+             || key == GLFW_KEY_E || key == GLFW_KEY_C) moveCamera(key);
+    else if (key == GLFW_KEY_UP)   tiltCamera( CAMERA_TILT);
+    else if (key == GLFW_KEY_DOWN) tiltCamera(-CAMERA_TILT);
     else if (key == GLFW_KEY_1 || key == GLFW_KEY_2 || key == GLFW_KEY_3) applyPreset(key - GLFW_KEY_0);
     else if (key == GLFW_KEY_P) { camera.projection = Projection::Perspective;  viewName = "perspectiva"; dirty = true; }
     else if (key == GLFW_KEY_O) { applyPreset(4); }
@@ -131,8 +134,9 @@ void App::handleKey(int key, int mods)
     else if (key == GLFW_KEY_R) wantFinal = true;
 }
 
-// Anda com a câmera como num jogo, usando A, W, S e D
-// "Frente" é a direção da visada, -kc; "direita" é ic.
+// Anda com a câmera como num jogo, usando A, W, S, D, E e C.
+// "Frente" é a direção da visada, -kc; "direita" é ic; E e C sobem e descem
+// no y do MUNDO (0, 1, 0), mesmo com a câmera inclinada.
 // É uma TRANSLAÇÃO da câmera: E, At e Up (que também é um ponto) andam o
 // mesmo vetor, então a direção da visada e a orientação não mudam.
 void App::moveCamera(int key)
@@ -143,9 +147,28 @@ void App::moveCamera(int key)
     if (key == GLFW_KEY_S) step =  camera.kc * CAMERA_STEP;
     if (key == GLFW_KEY_A) step = -camera.ic * CAMERA_STEP;
     if (key == GLFW_KEY_D) step =  camera.ic * CAMERA_STEP;
+    if (key == GLFW_KEY_E) step = Vector3(0.f,  CAMERA_STEP, 0.f);
+    if (key == GLFW_KEY_C) step = Vector3(0.f, -CAMERA_STEP, 0.f);
     camera.eye = camera.eye + step;
     camera.at  = camera.at  + step;
     camera.up  = camera.up  + step;
+    camera.updateBasis();
+    viewName = "camera_personalizada";
+    dirty = true;
+}
+
+// Inclina a câmera para cima (graus > 0) ou para baixo (graus < 0), sem sair do lugar,
+// como quem acena com a cabeça. É uma ROTAÇÃO em torno do eixo que passa pelo olho E
+// com a direção ic (a "direita" da câmera): um eixo arbitrário, então usamos o mesmo
+// quatérnio do travesseiro azul, M = T(E) · R(q) · T(-E) (Matrix4::rotationAroundAxis).
+// Giramos At e Up (os dois são PONTOS); o olho está no eixo e não se mexe.
+// Pela regra da mão direita, ângulo positivo em torno de ic leva a visada (-kc) para jc: para cima.
+void App::tiltCamera(float degrees)
+{
+    Camera& camera = scene.camera;
+    Matrix4 M = Matrix4::rotationAroundAxis(camera.eye, camera.ic, degrees);
+    camera.at = M.applyToPoint(camera.at);
+    camera.up = M.applyToPoint(camera.up);
     camera.updateBasis();
     viewName = "camera_personalizada";
     dirty = true;
@@ -303,11 +326,13 @@ void App::mouseButtonCallback(GLFWwindow* w, int button, int action, int)
     app->handleClick(x, y);
 }
 
-// Segurar W, A, S ou D repete o movimento (GLFW_REPEAT); as outras teclas só no aperto.
+// Segurar W, A, S, D, E, C ou as setas cima/baixo repete o movimento (GLFW_REPEAT);
+// as outras teclas só no aperto.
 void App::keyCallback(GLFWwindow* w, int key, int, int action, int mods)
 {
     if (ImGui::GetIO().WantCaptureKeyboard) return;
-    bool isMoveKey = (key == GLFW_KEY_W || key == GLFW_KEY_A || key == GLFW_KEY_S || key == GLFW_KEY_D);
+    bool isMoveKey = (key == GLFW_KEY_W || key == GLFW_KEY_A || key == GLFW_KEY_S || key == GLFW_KEY_D
+                      || key == GLFW_KEY_E || key == GLFW_KEY_C || key == GLFW_KEY_UP || key == GLFW_KEY_DOWN);
     bool repeatMove = (action == GLFW_REPEAT && isMoveKey && (mods & GLFW_MOD_CONTROL) == 0);
     if (action != GLFW_PRESS && !repeatMove) return;
     if (key == GLFW_KEY_ESCAPE) { glfwSetWindowShouldClose(w, GLFW_TRUE); return; }
