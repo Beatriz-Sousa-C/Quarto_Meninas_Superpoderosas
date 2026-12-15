@@ -114,7 +114,7 @@ void App::handleClick(double x, double y)
 }
 
 // Teclado (plano B da interface): 1, 2, 3 presets; P, O, Q projeções;
-// + e - zoom; W, A, S, D, E, C andam com a câmera; setas cima/baixo inclinam; R renderiza 500x500;
+// + e - zoom; W, A, S, D, E, C andam com a câmera; setas inclinam e viram; R renderiza 500x500;
 // Ctrl+S (Cmd+S no Mac) salva PNG.
 void App::handleKey(int key, int mods)
 {
@@ -125,6 +125,8 @@ void App::handleKey(int key, int mods)
              || key == GLFW_KEY_E || key == GLFW_KEY_C) moveCamera(key);
     else if (key == GLFW_KEY_UP)   tiltCamera( CAMERA_TILT);
     else if (key == GLFW_KEY_DOWN) tiltCamera(-CAMERA_TILT);
+    else if (key == GLFW_KEY_LEFT)  turnCamera( CAMERA_TILT);
+    else if (key == GLFW_KEY_RIGHT) turnCamera(-CAMERA_TILT);
     else if (key == GLFW_KEY_1 || key == GLFW_KEY_2 || key == GLFW_KEY_3) applyPreset(key - GLFW_KEY_0);
     else if (key == GLFW_KEY_P) { camera.projection = Projection::Perspective;  viewName = "perspectiva"; dirty = true; }
     else if (key == GLFW_KEY_O) { applyPreset(4); }
@@ -167,6 +169,23 @@ void App::tiltCamera(float degrees)
 {
     Camera& camera = scene.camera;
     Matrix4 M = Matrix4::rotationAroundAxis(camera.eye, camera.ic, degrees);
+    camera.at = M.applyToPoint(camera.at);
+    camera.up = M.applyToPoint(camera.up);
+    camera.updateBasis();
+    viewName = "camera_personalizada";
+    dirty = true;
+}
+
+// Vira a câmera para a esquerda (graus > 0) ou para a direita (graus < 0), sem sair
+// do lugar, como quem gira a cabeça. Rotação em torno do eixo VERTICAL do mundo,
+// (0, 1, 0), que passa pelo olho E: M = T(E) · R(q) · T(-E), pelo mesmo quatérnio.
+// Usamos o vertical do mundo (e não o jc) para a câmera continuar "de pé" mesmo
+// inclinada. Giramos At e Up; o olho está no eixo e não se mexe.
+// Pela regra da mão direita, ângulo positivo em torno de +y leva -z para -x: para a esquerda.
+void App::turnCamera(float degrees)
+{
+    Camera& camera = scene.camera;
+    Matrix4 M = Matrix4::rotationAroundAxis(camera.eye, Vector3(0.f, 1.f, 0.f), degrees);
     camera.at = M.applyToPoint(camera.at);
     camera.up = M.applyToPoint(camera.up);
     camera.updateBasis();
@@ -326,13 +345,14 @@ void App::mouseButtonCallback(GLFWwindow* w, int button, int action, int)
     app->handleClick(x, y);
 }
 
-// Segurar W, A, S, D, E, C ou as setas cima/baixo repete o movimento (GLFW_REPEAT);
+// Segurar W, A, S, D, E, C ou as setas repete o movimento (GLFW_REPEAT);
 // as outras teclas só no aperto.
 void App::keyCallback(GLFWwindow* w, int key, int, int action, int mods)
 {
     if (ImGui::GetIO().WantCaptureKeyboard) return;
     bool isMoveKey = (key == GLFW_KEY_W || key == GLFW_KEY_A || key == GLFW_KEY_S || key == GLFW_KEY_D
-                      || key == GLFW_KEY_E || key == GLFW_KEY_C || key == GLFW_KEY_UP || key == GLFW_KEY_DOWN);
+                      || key == GLFW_KEY_E || key == GLFW_KEY_C || key == GLFW_KEY_UP || key == GLFW_KEY_DOWN
+                      || key == GLFW_KEY_LEFT || key == GLFW_KEY_RIGHT);
     bool repeatMove = (action == GLFW_REPEAT && isMoveKey && (mods & GLFW_MOD_CONTROL) == 0);
     if (action != GLFW_PRESS && !repeatMove) return;
     if (key == GLFW_KEY_ESCAPE) { glfwSetWindowShouldClose(w, GLFW_TRUE); return; }

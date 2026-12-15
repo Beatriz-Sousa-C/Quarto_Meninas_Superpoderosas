@@ -19,7 +19,7 @@ public:
     static const int PREVIEW_SIZE = 250;   // prévia enquanto os controles mudam
     static const int PANEL_WIDTH  = 350;
     static constexpr float CAMERA_STEP = 0.25f;   // quanto W, A, S, D, E, C andam (unidades do mundo)
-    static constexpr float CAMERA_TILT = 5.f;     // quantos graus as setas cima/baixo inclinam
+    static constexpr float CAMERA_TILT = 5.f;     // quantos graus as setas inclinam ou viram
 
     explicit App(const std::string& assetsDir);
     int run();                             // abre a janela e roda até fechar
@@ -65,6 +65,7 @@ private:
     void handleKey(int key, int mods);
     void moveCamera(int key);            // W, A, S, D, E, C: anda com a câmera (translação)
     void tiltCamera(float degrees);      // setas cima/baixo: inclina a visada (rotação)
+    void turnCamera(float degrees);      // setas esquerda/direita: vira a visada (rotação)
     void applyPreset(int presetNumber);
     void zoomWindow(float factor);
     void applyToSelected(const Matrix4& M, const std::string& action);
